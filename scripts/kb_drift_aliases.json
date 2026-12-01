@@ -89,7 +89,9 @@
     "vertex_ai-video-models": "vertex_ai",
     "vertex_ai-zai_models": "vertex_ai",
     "zai": "zhipu",
-    "meta": "meta_llama"
+    "meta": "meta_llama",
+    "huawei_maas": "huawei_modelarts",
+    "perplexity_orchestrator": "perplexity"
   },
   "ignore": {
     "apiserpent": "SERP/search API wrapper, no model weights (judged 2026-07-05)",
@@ -352,6 +354,7 @@
     "replicate/prunaai/p-image-edit-lora": "P-Image materials credit multiple parties without identifying one base checkpoint (undisclosed lineage; Pruna product docs; judged 2026-11-17)",
     "replicate/prunaai/p-image-lora": "P-Image materials credit multiple parties without identifying one base checkpoint (undisclosed lineage; Pruna product docs; judged 2026-11-17)",
     "replicate/prunaai/p-video-2-pro-avatar": "Compound pipeline whose page does not bind the sibling MiniMax lineage (undisclosed lineage; Pruna endpoint docs; judged 2026-11-17)",
+    "replicate/prunaai/p-video-2-pro-lipsync": "Lip-sync endpoint documentation identifies no base checkpoint; the sibling Avatar endpoint's MiniMax H3 lineage does not transfer (undisclosed lineage; Pruna endpoint docs; judged 2026-12-01)",
     "replicate/prunaai/p-video-2-pro-replace": "Compound pipeline whose page does not bind the sibling MiniMax lineage (undisclosed lineage; Pruna endpoint docs; judged 2026-11-17)",
     "replicate/recraft-ai/recraft-creative-upscale": "Recraft image tool with no model field, not a separate weights family (structural; Recraft tools API docs; judged 2026-11-17)",
     "replicate/recraft-ai/recraft-crisp-upscale": "Recraft image tool with no model field, not a separate weights family (structural; Recraft tools API docs; judged 2026-11-17)",
@@ -359,6 +362,13 @@
     "replicate/recraft-ai/recraft-vectorize": "Recraft image tool with no model field, not a separate weights family (structural; Recraft tools API docs; judged 2026-11-17)",
     "replicate/retro-diffusion/rd-animation": "Real generation model with undisclosed base checkpoint; Stable Diffusion compatibility elsewhere is not lineage evidence (undisclosed lineage; Replicate page and Retro Diffusion guide; judged 2026-11-17)",
     "replicate/veed/fabric-1.0": "Real explicitly fine-tuned model with undisclosed base family (undisclosed lineage; official Replicate page; judged 2026-11-17)",
-    "together_ai/prunaai/p-image-ideogram": "Pruna/Ideogram collaboration is documented, but no base checkpoint or fine-tune relationship is disclosed; prompt-schema compatibility is not lineage (undisclosed lineage; Pruna endpoint docs and Together model page; judged 2026-11-23)"
+    "together_ai/prunaai/p-image-ideogram": "Pruna/Ideogram collaboration is documented, but no base checkpoint or fine-tune relationship is disclosed; prompt-schema compatibility is not lineage (undisclosed lineage; Pruna endpoint docs and Together model page; judged 2026-11-23)",
+    "nace/parse-low": "Nace Document Intelligence Parse effort level — a document-processing tool, not a disclosed model checkpoint (structural; Nace Perception pricing; judged 2026-12-01)",
+    "nace/parse-medium": "Nace Document Intelligence Parse effort level — a document-processing tool, not a disclosed model checkpoint (structural; Nace Perception pricing; judged 2026-12-01)",
+    "nace/parse-high": "Nace Document Intelligence Parse effort level — a document-processing tool, not a disclosed model checkpoint (structural; Nace Perception pricing; judged 2026-12-01)",
+    "perplexity/search": "Perplexity web-search operation, not a model checkpoint (structural; Perplexity API documentation; judged 2026-12-01)",
+    "perplexity/preset/": "Perplexity Agent API preset names select optimized request behavior, not a disclosed model checkpoint (structural; LiteLLM's Perplexity Agent API preset documentation; judged 2026-12-01)",
+    "perplexity/auto": "Perplexity automatic model-routing product; the selected model varies per request, so no single weights lineage is honest (structural; Perplexity Orchestrator documentation; judged 2026-12-01)",
+    "perplexity_orchestrator/perplexity/auto": "Perplexity automatic model-routing product; the selected model varies per request, so no single weights lineage is honest (structural; Perplexity Orchestrator documentation; judged 2026-12-01)"
   }
 }

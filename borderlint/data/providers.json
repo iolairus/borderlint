@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-23",
+  "updated": "2026-12-01",
   "providers": [
     {"id": "openai", "name": "OpenAI", "sdks": ["openai"], "npm": ["openai", "@ai-sdk/openai"], "jvm": ["com.openai"], "dotnet": ["OpenAI"], "endpoints": ["api.openai.com"], "jurisdiction": "us"},
     {"id": "anthropic", "name": "Anthropic", "sdks": ["anthropic"], "npm": ["@anthropic-ai/sdk", "@ai-sdk/anthropic"], "jvm": ["com.anthropic"], "dotnet": ["Anthropic"], "endpoints": ["api.anthropic.com"], "jurisdiction": "us"},
@@ -32,7 +32,7 @@
     {"id": "huawei_modelarts", "name": "Huawei ModelArts (MaaS)", "sdks": ["huaweicloudsdkpangulargemodels", "huaweicloudsdkmodelarts"], "npm": ["@huaweicloud/huaweicloud-sdk-pangulargemodels", "@huaweicloud/huaweicloud-sdk-modelarts"], "jvm": ["com.huaweicloud.sdk.pangulargemodels", "com.huaweicloud.sdk.modelarts"], "dotnet": ["HuaweiCloud.SDK.PanguLargeModels", "HuaweiCloud.SDK.ModelArts"], "endpoints": ["modelarts-maas.com"], "jurisdiction": "cn", "region_scheme": "huawei", "note": "ModelArts Studio MaaS: OpenAI-compatible serving of DeepSeek, Qwen, GLM, Kimi and openPangu on Ascend; region is in the host api-<region>.modelarts-maas.com (token-less api.modelarts-maas.com = mainland); SDK keys are the v3 Pangu/ModelArts service packages (huaweicloudsdkcore excluded — generic); provenance from model references (Bedrock/Foundry precedent)"},
     {"id": "groq", "name": "Groq", "sdks": ["groq"], "npm": ["groq-sdk", "@ai-sdk/groq"], "endpoints": ["api.groq.com"], "jurisdiction": "us"},
     {"id": "together_ai", "name": "Together AI", "sdks": ["together"], "npm": ["together-ai", "@ai-sdk/togetherai"], "endpoints": ["api.together.xyz", "api.together.ai"], "jurisdiction": "us"},
-    {"id": "perplexity", "name": "Perplexity", "sdks": [], "npm": ["@ai-sdk/perplexity"], "endpoints": ["api.perplexity.ai"], "jurisdiction": "us"},
+    {"id": "perplexity", "name": "Perplexity", "sdks": [], "npm": ["@ai-sdk/perplexity"], "endpoints": ["api.perplexity.ai"], "jurisdiction": "us", "note": "The shared API host serves first-party Sonar models and the multi-vendor Orchestrator API (Anthropic, OpenAI, Google, xAI, Zhipu, DeepSeek, and Moonshot). Provenance comes from the selected model reference; unbound or unrecognised-model flows remain unknown"},
     {"id": "xai", "name": "xAI (Grok)", "sdks": ["xai_sdk"], "npm": ["@ai-sdk/xai"], "endpoints": ["api.x.ai"], "jurisdiction": "us"},
     {"id": "sambanova", "name": "SambaNova", "sdks": [], "npm": [], "endpoints": ["api.sambanova.ai"], "jurisdiction": "us"},
     {"id": "replicate", "name": "Replicate", "sdks": ["replicate"], "npm": ["replicate"], "endpoints": ["api.replicate.com"], "jurisdiction": "us"},
