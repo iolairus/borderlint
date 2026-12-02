@@ -4535,7 +4535,7 @@ def test_observability_existing_renderers_and_schemas_end_to_end(tmp_path, capsy
 
 
 def test_observability_kb_notes_and_drift_exemptions():
-    assert kb.updated == "2026-11-23" and kb.sovereignty_updated == "2026-11-23"
+    assert kb.updated == "2026-12-01" and kb.sovereignty_updated == "2026-11-23"
     lf = kb.by_id["langfuse"]
     assert "Postgres backups" in lf["note"] and "DPA" in lf["note"]
     assert "ClickHouse" in lf["sovereignty_override_note"]
@@ -4856,7 +4856,7 @@ def test_wave12_refreshed_data_practices_have_current_provider_citations():
 
 
 def test_wave12_kb_and_regulator_review_dates_and_defaults():
-    assert kb.provenance_updated == "2026-11-23"
+    assert kb.provenance_updated == "2026-12-01"
     with open("borderlint/data/data_practices.json", encoding="utf-8") as fh:
         assert json.load(fh)["updated"] == "2026-11-23"
     with open("borderlint/data/regulator_profiles.json", encoding="utf-8") as fh:
@@ -4879,3 +4879,238 @@ def test_wave12_kb_and_regulator_review_dates_and_defaults():
     assert all(allow == ["sg"] for allow in mas["defaults"].values())
     assert "07 Oct 2027" in mas["notes"] and "07 Oct 2028" in mas["notes"]
     assert "complement rather than supersede" in mas["notes"]
+
+
+# --- December 2026 drift resolution, wave 13 -----------------------------------
+
+def test_wave13_provider_route_aliases():
+    kd = _drift()
+    with open("scripts/kb_drift_aliases.json", encoding="utf-8") as fh:
+        suppression = json.load(fh)
+    with open("borderlint/data/providers.json", encoding="utf-8") as fh:
+        provider_doc = json.load(fh)
+
+    aliases = suppression["aliases"]
+    assert aliases["huawei_maas"] == "huawei_modelarts"
+    assert aliases["perplexity_orchestrator"] == "perplexity"
+    known = kd.known_providers(provider_doc)
+    assert kd.coverage_gap(
+        {"huawei_maas", "perplexity_orchestrator", "newvendor"}, known, suppression
+    ) == ["newvendor"]
+    ids = [p["id"] for p in provider_doc["providers"]]
+    assert "huawei_maas" not in ids and "perplexity_orchestrator" not in ids
+    assert provider_doc["updated"] == "2026-12-01"
+    note = kb.by_id["perplexity"]["note"]
+    assert "multi-vendor Orchestrator" in note and "remain unknown" in note
+
+
+def test_wave13_residue_is_bounded():
+    kd = _drift()
+    with open("scripts/kb_drift_aliases.json", encoding="utf-8") as fh:
+        residue = json.load(fh)["residue"]
+    current = [
+        "nace/parse-low", "nace/parse-medium", "nace/parse-high",
+        "perplexity/search", "perplexity/preset/fast-search",
+        "perplexity/preset/advanced-deep-research", "perplexity/auto",
+        "perplexity_orchestrator/perplexity/auto",
+        "replicate/prunaai/p-video-2-pro-lipsync",
+    ]
+    actionable, classed = kd.split_residue(current, residue)
+    assert actionable == []
+    assert sum(count for _reason, count in classed) == len(current)
+    assert kb.match_model(current[-1]) is None
+
+    future = [
+        "nace/parse-ultra", "perplexity/search-v2", "perplexity/auto-v2",
+        "perplexity_orchestrator/perplexity/auto-v2",
+        "replicate/prunaai/p-video-2-pro-lipsync-v2",
+    ]
+    assert kd.split_residue(future, residue)[0] == future
+    assert kd.split_residue(["perplexity/preset/future-search"], residue)[0] == []
+    for generic in ("parse", "search", "preset", "auto", "nace/parse-"):
+        assert generic not in residue
+
+
+def test_wave13_perplexity_default_and_broad_route_removed():
+    with open("borderlint/data/provenance.json", encoding="utf-8") as fh:
+        provenance = json.load(fh)
+    assert "perplexity/" not in provenance["patterns"]
+    assert "perplexity" not in provenance["provider_defaults"]
+    assert provenance["patterns"]["openrouter/perplexity/"] == {
+        "org": "Perplexity", "bloc": "us"
+    }
+    assert kb.default_provenance("perplexity") == "unknown"
+
+    for model_id in (
+        "openrouter/perplexity/sonar", "perplexity/sonar",
+        "perplexity/sonar-medium-chat", "sonar-pro", "pplx-decider-latest",
+        "perplexity/pplx-decider-latest", "perplexity/perplexity/sonar",
+    ):
+        assert kb.match_model(model_id) == (model_id, "us", "Perplexity")
+
+    for model_id in (
+        "perplexity/perplexity/future-model", "perplexity/search",
+        "perplexity/preset/fast-search", "perplexity/auto",
+        "perplexity_orchestrator/perplexity/auto", "sonar", "sonarqube",
+    ):
+        assert kb.match_model(model_id) is None, model_id
+
+
+_WAVE13_ANTHROPIC_MODELS = (
+    "anthropic/claude-fable-5", "anthropic/claude-fable-5-1",
+    "anthropic/claude-fable-5-2", "anthropic/claude-haiku-4-5",
+    "anthropic/claude-haiku-5-5", "anthropic/claude-opus-4-5",
+    "anthropic/claude-opus-4-6", "anthropic/claude-opus-4-7",
+    "anthropic/claude-opus-4-8", "anthropic/claude-opus-5",
+    "anthropic/claude-opus-5-5", "anthropic/claude-sonnet-4-5",
+    "anthropic/claude-sonnet-4-6", "anthropic/claude-sonnet-5",
+    "anthropic/claude-sonnet-5-5",
+)
+_WAVE13_OPENAI_MODELS = (
+    "openai/gpt-5", "openai/gpt-5-mini", "openai/gpt-5-nano", "openai/gpt-5.1",
+    "openai/gpt-5.2", "openai/gpt-5.3-codex", "openai/gpt-5.4",
+    "openai/gpt-5.4-mini", "openai/gpt-5.4-nano", "openai/gpt-5.5",
+    "openai/gpt-5.6-luna", "openai/gpt-5.6-sol", "openai/gpt-5.6-terra",
+    "openai/gpt-6-astra", "openai/gpt-6-luna", "openai/gpt-6-sol",
+    "openai/gpt-6.1-sol", "openai/gpt-6.1-terra", "openai/gpt-6.2-astra",
+    "openai/gpt-6.2-sol",
+)
+_WAVE13_GOOGLE_MODELS = (
+    "google/gemini-2.5-flash", "google/gemini-2.5-pro",
+    "google/gemini-3-flash-preview", "google/gemini-3-pro-preview",
+    "google/gemini-3.1-flash-lite", "google/gemini-3.1-pro-preview",
+    "google/gemini-3.5-flash", "google/gemini-3.5-flash-lite",
+    "google/gemini-3.6-flash", "google/gemini-3.7-flash",
+    "google/gemini-3.8-flash", "google/gemini-4-argon",
+    "google/gemini-4-carbon", "google/gemini-4-hydrogen",
+)
+_WAVE13_XAI_MODELS = (
+    "xai/grok-4-1-fast-non-reasoning", "xai/grok-4.20-multi-agent",
+    "xai/grok-4.20-non-reasoning", "xai/grok-4.20-reasoning", "xai/grok-4.3",
+    "xai/grok-4.5", "xai/grok-4.6", "xai/grok-4.7",
+)
+_WAVE13_DEEPSEEK_MODELS = (
+    "perplexity/deepseek-v4-flash-0731", "perplexity/deepseek-v4-pro-0813",
+)
+_WAVE13_GLM_MODELS = (
+    "perplexity/glm-5.2", "perplexity/glm-5.3", "perplexity/glm-5.3-flash",
+)
+_WAVE13_KIMI_MODELS = ("perplexity/kimi-k2.7-code", "perplexity/kimi-k3")
+
+_WAVE13_PERPLEXITY_MODEL_GROUPS = [
+    (_WAVE13_ANTHROPIC_MODELS, "us", "Anthropic"),
+    (_WAVE13_OPENAI_MODELS, "us", "OpenAI"),
+    (_WAVE13_GOOGLE_MODELS, "us", "Google"),
+    (_WAVE13_XAI_MODELS, "us", "xAI"),
+    (_WAVE13_DEEPSEEK_MODELS, "cn", "DeepSeek"),
+    (_WAVE13_GLM_MODELS, "cn", "Zhipu AI"),
+    (_WAVE13_KIMI_MODELS, "cn", "Moonshot AI"),
+    (("codellama-34b-instruct", "codellama-70b-instruct", "llama-2-70b-chat",
+      "llama-3.1-70b-instruct", "llama-3.1-8b-instruct"), "us", "Meta"),
+    (("mistral-7b-instruct", "mixtral-8x7b-instruct"), "eu", "Mistral AI"),
+    (("perplexity/nemotron-3-ultra-550b-a55b",
+      "perplexity/nemotron-3.5-lightning-30b-a3b",
+      "perplexity/nemotron-3.5-super-120b-a12b"), "us", "NVIDIA"),
+    (("pplx-70b-chat", "pplx-70b-online", "pplx-7b-chat", "pplx-7b-online",
+      "pplx-decider-flash-latest", "pplx-decider-flash-v1.2",
+      "pplx-decider-flash-v1.3", "pplx-decider-latest", "pplx-decider-v1-27b",
+      "pplx-decider-v1.1-27b", "pplx-decider-v1.2", "pplx-decider-v1.3",
+      "pplx-embed-context-v1-0.6b", "pplx-embed-context-v1-4b",
+      "pplx-embed-v1-0.6b", "pplx-embed-v1-4b", "pplx-embed-v2-context-0.6b",
+      "pplx-embed-v2-context-9b"), "us", "Perplexity"),
+    (("perplexity/sonar", "sonar-deep-research", "sonar-medium-chat",
+      "sonar-medium-online", "sonar-pro", "sonar-reasoning", "sonar-reasoning-pro",
+      "sonar-small-chat", "sonar-small-online"), "us", "Perplexity"),
+]
+_WAVE13_ORCHESTRATOR_MODEL_GROUPS = [
+    (_WAVE13_ANTHROPIC_MODELS, "us", "Anthropic"),
+    (_WAVE13_OPENAI_MODELS, "us", "OpenAI"),
+    (("google/gemini-3.5-flash", "google/gemini-3.5-flash-lite",
+      "google/gemini-3.6-flash", "google/gemini-3.7-flash",
+      "google/gemini-3.8-flash"), "us", "Google"),
+    (("xai/grok-4.5", "xai/grok-4.6", "xai/grok-4.7"), "us", "xAI"),
+    (("perplexity/deepseek-v4-pro-0813",), "cn", "DeepSeek"),
+    (("perplexity/glm-5.3", "perplexity/glm-5.3-flash"), "cn", "Zhipu AI"),
+    (("perplexity/kimi-k3",), "cn", "Moonshot AI"),
+]
+_WAVE13_PERPLEXITY_MODEL_CASES = [
+    (f"perplexity/{model_id}", bloc, org)
+    for model_ids, bloc, org in _WAVE13_PERPLEXITY_MODEL_GROUPS for model_id in model_ids
+]
+_WAVE13_ORCHESTRATOR_MODEL_CASES = [
+    (f"perplexity_orchestrator/{model_id}", bloc, org)
+    for model_ids, bloc, org in _WAVE13_ORCHESTRATOR_MODEL_GROUPS for model_id in model_ids
+]
+assert len(_WAVE13_PERPLEXITY_MODEL_CASES) == 101
+assert len(_WAVE13_ORCHESTRATOR_MODEL_CASES) == 47
+
+
+@pytest.mark.parametrize(
+    "model_id,bloc,org", _WAVE13_PERPLEXITY_MODEL_CASES + _WAVE13_ORCHESTRATOR_MODEL_CASES
+)
+def test_wave13_perplexity_catalog_resolves_by_developer(model_id, bloc, org):
+    assert kb.match_model(model_id) == (model_id, bloc, org)
+
+
+def test_wave13_perplexity_non_model_and_ambiguous_snapshot_ids_stay_unknown():
+    for model_id in (
+        "perplexity/preset/advanced-deep-research", "perplexity/preset/deep-research",
+        "perplexity/preset/fast-search", "perplexity/preset/pro-search",
+        "perplexity/search", "sonar",
+    ):
+        assert kb.match_model(model_id) is None, model_id
+
+
+_WAVE13_SEEDREAM_MODELS = (
+    "seedream-4-0-250828", "seedream-4-5-251128", "seedream-5-0-lite-260128",
+    "dola-seedream-5-0-flash-260915", "dola-seedream-5-0-pro-260628",
+    "dola-seedream-5-5-261028",
+)
+
+
+@pytest.mark.parametrize("model_id", _WAVE13_SEEDREAM_MODELS)
+def test_wave13_bytedance_image_models_resolve(model_id):
+    assert kb.match_model(model_id) == (model_id, "cn", "ByteDance")
+
+
+def test_wave13_bytedance_volcengine_catalog_is_covered():
+    kd = _drift()
+    models = [(f"volcengine/{model_id}", "volcengine")
+              for model_id in _WAVE13_SEEDREAM_MODELS]
+    assert kd.model_coverage_gap(models, kb) == []
+    assert kb.provenance_updated == "2026-12-01"
+    assert kb.default_provenance("volcengine") == "unknown"
+
+
+def test_wave13_near_misses_generic_stems_and_future_residue():
+    for model_id in (
+        "seedream", "seedling-1b", "dola-other-model", "dola-seedream",
+        "sonarqube", "sonar-scanner", "parse-low", "search", "preset", "auto",
+        "nace/parse-low", "nace/parse-medium", "nace/parse-high",
+    ):
+        assert kb.match_model(model_id) is None, model_id
+
+    with open("borderlint/data/provenance.json", encoding="utf-8") as fh:
+        provenance = json.load(fh)
+    for pattern in ("seedream", "dola", "parse", "search", "preset", "auto",
+                    "perplexity/", "sonar", "sonar-"):
+        assert pattern not in provenance["patterns"]
+    for provider_id in ("perplexity", "volcengine", "huawei_modelarts", "nace"):
+        assert provider_id not in provenance["provider_defaults"]
+
+    kd = _drift()
+    with open("scripts/kb_drift_aliases.json", encoding="utf-8") as fh:
+        residue = json.load(fh)["residue"]
+    future = "nace/parse-ultra"
+    assert kd.model_coverage_gap([(future, "nace")], kb) == [future]
+    assert kd.split_residue([future], residue)[0] == [future]
+
+
+@pytest.mark.parametrize("model_id,org", [
+    ("perplexity/glm-5.3", "Zhipu AI"),
+    ("perplexity/glm-5.3-flash", "Zhipu AI"),
+    ("perplexity/deepseek-v4-pro-0813", "DeepSeek"),
+    ("perplexity/kimi-k3", "Moonshot AI"),
+])
+def test_wave13_orchestrator_api_form_open_weight_models(model_id, org):
+    assert kb.match_model(model_id) == (model_id, "cn", org)
