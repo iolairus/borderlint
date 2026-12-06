@@ -69,7 +69,7 @@ Mainland China and the Mainland GBA cities, Japan, Korea, Singapore, Australia, 
 and Malaysia. Reports name relevant data-protection regimes and link to cross-border references.
 These details never change the verdict. GDPR is always a transfer reference, never a regime tag.
 
-Browse the [knowledge-base website](https://iolairus.github.io/borderlint/) for 142 providers,
+Browse the [knowledge-base website](https://iolairus.github.io/borderlint/) for 145 providers,
 model developers, curated data practices, and legal references.
 
 ## Scan commands and options
@@ -468,7 +468,7 @@ or the rendered image:
 | Languages | Python AST; TypeScript/JavaScript imports and `require`; Java/Kotlin imports; C# `using` directives; source and configuration endpoint references |
 | SDK ecosystems | Official OpenAI, Anthropic, Bedrock, Vertex, Azure, LangChain4j, Spring AI, Semantic Kernel, Microsoft.Extensions.AI, and Vercel AI SDK packages |
 | Flow types | Model providers, managed vector stores, aggregators and routers, image/video/speech services, observability endpoints, MCP servers, and agent tools |
-| Providers | 142 bundled providers across Western, Chinese, and other blocs, with regional endpoint handling for AWS, Azure, GCP Vertex, Aliyun, and Huawei |
+| Providers | 145 bundled providers across Western, Chinese, and other blocs, with regional endpoint handling for AWS, Azure, GCP Vertex, Aliyun, and Huawei |
 | Jurisdictions | Country codes, `CN-GBA`, `GBA`, `local`, and `unknown`; `uk` as an alias for `gb` |
 | Policy | Data-class allow-lists, provider allow/deny rules, configurable failures, unknown handling, inline waivers, and optional sovereignty and provenance blocks |
 | Legal context | Regime tags and transfer references for supported home locations, plus cited HKMA and MAS starter profiles |

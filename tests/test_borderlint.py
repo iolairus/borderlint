@@ -4535,7 +4535,7 @@ def test_observability_existing_renderers_and_schemas_end_to_end(tmp_path, capsy
 
 
 def test_observability_kb_notes_and_drift_exemptions():
-    assert kb.updated == "2026-12-01" and kb.sovereignty_updated == "2026-11-23"
+    assert kb.updated == "2026-12-06" and kb.sovereignty_updated == "2026-12-06"
     lf = kb.by_id["langfuse"]
     assert "Postgres backups" in lf["note"] and "DPA" in lf["note"]
     assert "ClickHouse" in lf["sovereignty_override_note"]
@@ -4856,7 +4856,7 @@ def test_wave12_refreshed_data_practices_have_current_provider_citations():
 
 
 def test_wave12_kb_and_regulator_review_dates_and_defaults():
-    assert kb.provenance_updated == "2026-12-01"
+    assert kb.provenance_updated == "2026-12-06"
     with open("borderlint/data/data_practices.json", encoding="utf-8") as fh:
         assert json.load(fh)["updated"] == "2026-11-23"
     with open("borderlint/data/regulator_profiles.json", encoding="utf-8") as fh:
@@ -4899,7 +4899,7 @@ def test_wave13_provider_route_aliases():
     ) == ["newvendor"]
     ids = [p["id"] for p in provider_doc["providers"]]
     assert "huawei_maas" not in ids and "perplexity_orchestrator" not in ids
-    assert provider_doc["updated"] == "2026-12-01"
+    assert provider_doc["updated"] == "2026-12-06"
     note = kb.by_id["perplexity"]["note"]
     assert "multi-vendor Orchestrator" in note and "remain unknown" in note
 
@@ -5078,7 +5078,7 @@ def test_wave13_bytedance_volcengine_catalog_is_covered():
     models = [(f"volcengine/{model_id}", "volcengine")
               for model_id in _WAVE13_SEEDREAM_MODELS]
     assert kd.model_coverage_gap(models, kb) == []
-    assert kb.provenance_updated == "2026-12-01"
+    assert kb.provenance_updated == "2026-12-06"
     assert kb.default_provenance("volcengine") == "unknown"
 
 
@@ -5114,3 +5114,150 @@ def test_wave13_near_misses_generic_stems_and_future_residue():
 ])
 def test_wave13_orchestrator_api_form_open_weight_models(model_id, org):
     assert kb.match_model(model_id) == (model_id, "cn", org)
+
+
+# --- December 2026 drift resolution, wave 14 -----------------------------------
+
+
+def test_wave14_provider_entries_endpoints_sdks_and_dates():
+    with open("borderlint/data/providers.json", encoding="utf-8") as fh:
+        provider_doc = json.load(fh)
+    assert provider_doc["updated"] == "2026-12-06"
+    assert kb.sovereignty_updated == "2026-12-06"
+    assert len(provider_doc["providers"]) == 145
+
+    expected = {
+        "lyceum": ("inference", "eu", "eu"),
+        "seltz": ("service", "unknown", "us"),
+        "zoom_ai": ("speech", "unknown", "us"),
+    }
+    for pid, (category, residency, sovereignty) in expected.items():
+        assert kb.category(pid) == category
+        assert kb.default_jurisdiction(pid) == residency
+        assert kb.default_sovereignty(pid) == sovereignty
+
+    hosts = {
+        "api.lyceum.technology": ("lyceum", "eu", "eu"),
+        "api.seltz.ai": ("seltz", "unknown", "us"),
+        "api.zoom.us": ("zoom_ai", "unknown", "us"),
+    }
+    src = "".join(f'HOST_{i} = "https://{host}/v1"\n' for i, host in enumerate(hosts))
+    hits = _resolve_sovereignty(_scan_py("wave14.py", src, kb), kb)
+    assert len(hits) == len(hosts)
+    for detection in hits:
+        host = detection.evidence
+        assert (detection.provider_id, detection.jurisdiction, detection.sovereignty) == hosts[host]
+
+    py_hits = _scan_py("wave14_sdk.py", "import seltz\n", kb)
+    js_hits = _scan_js("wave14_sdk.ts", 'import { Seltz } from "seltz";\n', kb)
+    assert [d.provider_id for d in py_hits] == ["seltz"]
+    assert [d.provider_id for d in js_hits] == ["seltz"]
+    assert not kb.by_id["zoom_ai"]["sdks"] and not kb.by_id["zoom_ai"]["npm"]
+
+
+_WAVE14_SCRIBE_SUFFIXES = (
+    "ar", "de", "en", "en-pro", "es", "fr", "it", "ja", "ko", "multilingual", "pt", "zh",
+)
+_WAVE14_MODEL_CASES = [
+    ("global.amazon.ergo-1.0", "aws_bedrock", "us", "Amazon"),
+    ("us.amazon.ergo-1.0", "aws_bedrock", "us", "Amazon"),
+    ("gnani/timbre-v2.5", "gnani", "in", "Gnani AI"),
+    ("gnani/timbre-v3.0", "gnani", "in", "Gnani AI"),
+    ("jina-clip-v2", "jina_ai", "us", "Meta (Jina AI post-train; BAAI EVA02 vision encoder)"),
+    ("jina-embeddings-v3", "jina_ai", "us", "Meta (Jina AI post-train)"),
+    ("jina-reranker-v3", "jina_ai", "cn", "Alibaba (Jina AI post-train)"),
+] + [
+    (f"zoom_ai/zoom-scribe-{suffix}", "zoom_ai", "us", "Zoom Communications")
+    for suffix in _WAVE14_SCRIBE_SUFFIXES
+] + [
+    ("zoom_ai/whisper", "zoom_ai", "us", "OpenAI"),
+]
+_WAVE14_RESIDUE_IDS = [
+    "seltz/search", "seltz/search-base", "seltz/search-pro", "zoom_ai/auto",
+    "zoom_ai/add-on/diarization", "zoom_ai/add-on/language_detection",
+    "zoom_ai/add-on/text_polishing",
+]
+assert len(_WAVE14_MODEL_CASES) == 20
+assert len(_WAVE14_MODEL_CASES) + len(_WAVE14_RESIDUE_IDS) == 27
+
+
+def _wave14_upstream_match(model_id):
+    parts = model_id.split("/")
+    for i in range(len(parts)):
+        match = kb.match_model("/".join(parts[i:]))
+        if match:
+            return match
+    return None
+
+
+@pytest.mark.parametrize("model_id,provider_id,bloc,org", _WAVE14_MODEL_CASES)
+def test_wave14_actionable_model_ids_resolve(model_id, provider_id, bloc, org):
+    kd = _drift()
+    assert kd.model_coverage_gap([(model_id, provider_id)], kb) == []
+    match = _wave14_upstream_match(model_id)
+    assert match is not None and match[1:] == (bloc, org)
+
+
+def test_wave14_direct_api_model_forms():
+    for model_id in ("amazon.ergo-1.0", "timbre-v2.5", "timbre-v3.0"):
+        assert kb.match_model(model_id) is not None
+    for suffix in _WAVE14_SCRIBE_SUFFIXES:
+        model_id = f"zoom-scribe-{suffix}"
+        assert kb.match_model(model_id) == (model_id, "us", "Zoom Communications")
+    assert kb.match_model("zoom_ai/whisper") == ("zoom_ai/whisper", "us", "OpenAI")
+
+
+def test_wave14_exact_service_residue_and_future_boundaries():
+    kd = _drift()
+    with open("scripts/kb_drift_aliases.json", encoding="utf-8") as fh:
+        residue = json.load(fh)["residue"]
+    actionable, classed = kd.split_residue(_WAVE14_RESIDUE_IDS, residue)
+    assert actionable == []
+    assert sum(count for _reason, count in classed) == len(_WAVE14_RESIDUE_IDS)
+    for model_id in _WAVE14_RESIDUE_IDS:
+        assert kb.match_model(model_id) is None, model_id
+
+    future = ["seltz/search-ultra", "zoom_ai/auto-v2", "zoom_ai/add-on/translation"]
+    assert kd.split_residue(future, residue)[0] == future
+    for generic in ("search", "auto", "zoom_ai/add-on/"):
+        assert generic not in residue
+
+
+def test_wave14_lyceum_catalog_uses_existing_patterns_without_default():
+    kd = _drift()
+    models = [
+        "lyceum/z-ai/glm-5.3", "lyceum/z-ai/glm-5.3-instant",
+        "lyceum/z-ai/glm-5.3-flash", "lyceum/z-ai/glm-5.3-flash-instant",
+        "lyceum/moonshotai/kimi-k3.1-pro", "lyceum/moonshotai/kimi-k2.7-code",
+        "lyceum/deepseek/deepseek-v4.1-flash-1017", "lyceum/deepseek/deepseek-v4.1-flash",
+        "lyceum/deepseek/deepseek-v4-flash-0731", "lyceum/minimax/minimax-m3.1-flash",
+        "lyceum/qwen/qwen3.8-27b", "lyceum/qwen/qwen3.8-27b-instant",
+        "lyceum/qwen/qwen3.8-2.4t-a95b", "lyceum/qwen/qwen3-embedding-8b",
+    ]
+    assert len(models) == 14
+    assert kd.model_coverage_gap([(model_id, "lyceum") for model_id in models], kb) == []
+    for model_id in models:
+        match = _wave14_upstream_match(model_id)
+        assert match is not None and match[1] == "cn", model_id
+
+    future = "lyceum/example-org/future-unrecognised-model"
+    assert kd.model_coverage_gap([(future, "lyceum")], kb) == [future]
+    with open("borderlint/data/provenance.json", encoding="utf-8") as fh:
+        provenance = json.load(fh)
+    assert not any(pattern.startswith("lyceum/") for pattern in provenance["patterns"])
+    for pid in ("lyceum", "seltz", "zoom_ai"):
+        assert pid not in provenance["provider_defaults"]
+
+
+def test_wave14_jina_lineage_and_generic_near_misses():
+    for model_id in ("jina-reranker-m0", "jina-reranker-v3", "jina-reranker-v3.5"):
+        assert kb.match_model(model_id) == (model_id, "cn", "Alibaba (Jina AI post-train)")
+    assert kb.default_provenance("jina_ai") == "eu"
+    assert kb.provenance_updated == "2026-12-06"
+
+    for model_id in ("whisper", "whispering-pines", "amazon.ergo", "timbre", "zoom-scribe"):
+        assert kb.match_model(model_id) is None, model_id
+    with open("borderlint/data/provenance.json", encoding="utf-8") as fh:
+        patterns = json.load(fh)["patterns"]
+    for generic in ("whisper", "search", "auto", "zoom_ai/add-on/"):
+        assert generic not in patterns
