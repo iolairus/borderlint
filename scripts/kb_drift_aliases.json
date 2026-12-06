@@ -20,6 +20,7 @@
     "gigachat": "Python-only official SDK",
     "gnani": "official docs cover Python, LiveKit, and Pipecat SDKs; no official Java/.NET SDK is documented",
     "gradium": "official `gradium` SDK is documented; no official Java/.NET SDK is documented",
+    "seltz": "official Python and JavaScript SDKs are documented; no official Java/.NET SDK is documented",
     "groq": "official SDKs: Python, JS — no Java/.NET",
     "hf_transformers_local": "local Python library — no Java/.NET SDK",
     "huggingface": "no official Java SDK; Java usage rides the OpenAI-compatible endpoint",
@@ -369,6 +370,13 @@
     "perplexity/search": "Perplexity web-search operation, not a model checkpoint (structural; Perplexity API documentation; judged 2026-12-01)",
     "perplexity/preset/": "Perplexity Agent API preset names select optimized request behavior, not a disclosed model checkpoint (structural; LiteLLM's Perplexity Agent API preset documentation; judged 2026-12-01)",
     "perplexity/auto": "Perplexity automatic model-routing product; the selected model varies per request, so no single weights lineage is honest (structural; Perplexity Orchestrator documentation; judged 2026-12-01)",
-    "perplexity_orchestrator/perplexity/auto": "Perplexity automatic model-routing product; the selected model varies per request, so no single weights lineage is honest (structural; Perplexity Orchestrator documentation; judged 2026-12-01)"
+    "perplexity_orchestrator/perplexity/auto": "Perplexity automatic model-routing product; the selected model varies per request, so no single weights lineage is honest (structural; Perplexity Orchestrator documentation; judged 2026-12-01)",
+    "seltz/search": "Seltz Search API operation, not a model checkpoint (structural; Seltz REST documentation; judged 2026-12-06)",
+    "seltz/search-base": "Seltz Search base latency tier, not a model checkpoint (structural; Seltz search-tier documentation; judged 2026-12-06)",
+    "seltz/search-pro": "Seltz Search pro quality tier, not a model checkpoint (structural; Seltz search-tier documentation; judged 2026-12-06)",
+    "zoom_ai/auto": "Zoom Scribe automatic selection chooses a compatible recognition model per request; no single model lineage is fixed (structural; Zoom speech-configuration documentation; judged 2026-12-06)",
+    "zoom_ai/add-on/diarization": "Zoom Scribe speaker-separation feature, not a separately disclosed model checkpoint (structural; Zoom speech-configuration documentation; judged 2026-12-06)",
+    "zoom_ai/add-on/language_detection": "Zoom Scribe language-detection feature, not a separately disclosed model checkpoint (structural; Zoom speech-configuration documentation; judged 2026-12-06)",
+    "zoom_ai/add-on/text_polishing": "Zoom Scribe transcript-polishing output feature, not a separately disclosed model checkpoint (structural; Zoom Fast-mode documentation; judged 2026-12-06)"
   }
 }
