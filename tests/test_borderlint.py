@@ -4856,7 +4856,7 @@ def test_wave12_refreshed_data_practices_have_current_provider_citations():
 
 
 def test_wave12_kb_and_regulator_review_dates_and_defaults():
-    assert kb.provenance_updated == "2026-12-06"
+    assert kb.provenance_updated == "2026-12-14"
     with open("borderlint/data/data_practices.json", encoding="utf-8") as fh:
         assert json.load(fh)["updated"] == "2026-11-23"
     with open("borderlint/data/regulator_profiles.json", encoding="utf-8") as fh:
@@ -5078,7 +5078,7 @@ def test_wave13_bytedance_volcengine_catalog_is_covered():
     models = [(f"volcengine/{model_id}", "volcengine")
               for model_id in _WAVE13_SEEDREAM_MODELS]
     assert kd.model_coverage_gap(models, kb) == []
-    assert kb.provenance_updated == "2026-12-06"
+    assert kb.provenance_updated == "2026-12-14"
     assert kb.default_provenance("volcengine") == "unknown"
 
 
@@ -5253,7 +5253,7 @@ def test_wave14_jina_lineage_and_generic_near_misses():
     for model_id in ("jina-reranker-m0", "jina-reranker-v3", "jina-reranker-v3.5"):
         assert kb.match_model(model_id) == (model_id, "cn", "Alibaba (Jina AI post-train)")
     assert kb.default_provenance("jina_ai") == "eu"
-    assert kb.provenance_updated == "2026-12-06"
+    assert kb.provenance_updated == "2026-12-14"
 
     for model_id in ("whisper", "whispering-pines", "amazon.ergo", "timbre", "zoom-scribe"):
         assert kb.match_model(model_id) is None, model_id
@@ -5261,3 +5261,47 @@ def test_wave14_jina_lineage_and_generic_near_misses():
         patterns = json.load(fh)["patterns"]
     for generic in ("whisper", "search", "auto", "zoom_ai/add-on/"):
         assert generic not in patterns
+
+
+# --- December 2026 drift resolution, wave 15 -----------------------------------
+
+
+def test_wave15_amazon_ergo_orchestrator_routes():
+    kd = _drift()
+    upstream = "perplexity_orchestrator/amazon/ergo-1.0"
+    assert kd.model_coverage_gap([(upstream, "perplexity_orchestrator")], kb) == []
+    assert kb.match_model("amazon/ergo-1.0") == ("amazon/ergo-1.0", "us", "Amazon")
+    for model_id in ("amazon.ergo-1.0", "global.amazon.ergo-1.0", "us.amazon.ergo-1.0"):
+        assert kb.match_model(model_id) == (model_id, "us", "Amazon")
+
+
+def test_wave15_subq_savant_routes():
+    kd = _drift()
+    upstream = "opencode_go/subq-savant-1.4-free"
+    assert kd.model_coverage_gap([(upstream, "opencode_go")], kb) == []
+    for model_id in ("subq-savant-1.4", "subq-savant-2.0"):
+        assert kb.match_model(model_id) == (model_id, "us", "Subquadratic")
+    assert kb.provenance_updated == "2026-12-14"
+
+
+def test_wave15_boundaries_and_no_new_defaults_or_residue():
+    for model_id in ("amazon/ergo", "ergo-1.0", "subq-savant", "subq-snap-1.3"):
+        assert kb.match_model(model_id) is None, model_id
+
+    kd = _drift()
+    future_snap = "opencode_go/subq-snap-1.3"
+    assert kd.model_coverage_gap([(future_snap, "opencode_go")], kb) == [future_snap]
+    with open("borderlint/data/provenance.json", encoding="utf-8") as fh:
+        provenance = json.load(fh)
+    for pattern in ("ergo-", "subq", "subq-", "perplexity_orchestrator/amazon/ergo-"):
+        assert pattern not in provenance["patterns"]
+    for provider_id in ("perplexity", "opencode_go"):
+        assert provider_id not in provenance["provider_defaults"]
+    assert len(kb.by_id) == 145
+
+    with open("scripts/kb_drift_aliases.json", encoding="utf-8") as fh:
+        residue = json.load(fh)["residue"]
+    for model_id in (
+        "perplexity_orchestrator/amazon/ergo-1.0", "opencode_go/subq-savant-1.4-free",
+    ):
+        assert model_id not in residue
