@@ -3,6 +3,8 @@
 import datetime as dt
 import json
 import os
+from pathlib import Path
+import re
 import tempfile
 
 import pytest
@@ -5305,3 +5307,87 @@ def test_wave15_boundaries_and_no_new_defaults_or_residue():
         "perplexity_orchestrator/amazon/ergo-1.0", "opencode_go/subq-savant-1.4-free",
     ):
         assert model_id not in residue
+
+
+# --- Documentation scope and navigation ---------------------------------------
+
+
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _project_doc(name):
+    return (_PROJECT_ROOT / name).read_text(encoding="utf-8")
+
+
+def _markdown_anchors(text):
+    anchors = set()
+    for line in text.splitlines():
+        match = re.match(r"^#{1,6}\s+(.+?)\s*$", line)
+        if match:
+            anchor = re.sub(r"[^\w\- ]", "", match.group(1).lower()).replace(" ", "-")
+            anchors.add(anchor)
+    return anchors
+
+
+def test_documentation_distinguishes_policy_and_legal_context_coverage():
+    for name in ("README.md", "CAPABILITIES.md", "openspec/config.yaml"):
+        text = " ".join(_project_doc(name).split())
+        assert "country codes worldwide" in text or "any well-formed country code" in text
+        assert "Other home locations still work but add no derived legal context" in text or \
+            "Other well-formed home locations add no derived legal context" in text
+        for location in ("Hong Kong", "Macao", "Mainland China", "Japan", "Korea", "Singapore",
+                         "Australia", "UK", "EU", "Malaysia"):
+            assert location in text, (name, location)
+        for stale in ("strongest support", "outside the v1 scope", "global residency solver",
+                      "v1 targets Hong Kong"):
+            assert stale not in text
+
+    guide = " ".join(_project_doc("docs/user-guide.md").split())
+    assert "`br` is accepted without warning but adds no home regime tag" in guide
+
+
+def test_readme_is_concise_and_preserves_quick_start_order():
+    readme = _project_doc("README.md")
+    assert len(readme.splitlines()) <= 180
+    commands = (
+        "pip install borderlint",
+        "borderlint scan .",
+        "borderlint init .",
+        "borderlint scan . --policy residency.json --classification customer-pii",
+    )
+    positions = [readme.index(command) for command in commands]
+    assert positions == sorted(positions)
+    assert "## Capability summary" in readme
+    assert "## Scope and limits" in readme
+
+
+def test_readme_links_to_relocated_reference_sections():
+    readme = _project_doc("README.md")
+    for target in (
+        "docs/user-guide.md#residency-sovereignty-and-provenance-policies",
+        "docs/user-guide.md#home-locations-and-legal-references",
+        "docs/user-guide.md#ci-pre-commit-and-coding-agent-integrations",
+        "docs/user-guide.md#model-context-protocol-servers-and-agent-tools",
+        "docs/user-guide.md#ai-observability-langfuse-and-langsmith",
+        "docs/user-guide.md#output-formats",
+        "docs/user-guide.md#internal-endpoints",
+        "CAPABILITIES.md",
+        "CONTRIBUTING.md",
+    ):
+        assert target in readme
+
+
+def test_current_documentation_local_links_and_anchors_resolve():
+    for name in ("README.md", "docs/user-guide.md", "CAPABILITIES.md", "CONTRIBUTING.md"):
+        path = _PROJECT_ROOT / name
+        text = path.read_text(encoding="utf-8")
+        for target in re.findall(r"(?<!!)\[[^]]*\]\(([^)]+)\)", text):
+            if "://" in target or target.startswith("mailto:"):
+                continue
+            file_target, _, anchor = target.partition("#")
+            destination = path if not file_target else path.parent / file_target
+            assert destination.exists(), (name, target)
+            if anchor:
+                assert destination.suffix == ".md", (name, target)
+                anchors = _markdown_anchors(destination.read_text(encoding="utf-8"))
+                assert anchor in anchors, (name, target)

@@ -5,8 +5,10 @@ schema: spec-driven
 # replace the placeholder lines with your actual stack and conventions.
 context: |
   borderlint — a static, developer-side CLI that maps where an application's AI data and traffic
-  flow and governs them against a data-residency policy. v1 targets Hong Kong / Greater Bay Area
-  entities under PDPO, PIPL and the GBA Standard Contract. See CAPABILITIES.md for the full,
+  flow and governs them against a data-residency policy. Residency policies and home locations
+  accept country codes worldwide. Curated legal context covers Hong Kong, Macao, Mainland China
+  and the Mainland GBA cities, Japan, Korea, Singapore, Australia, the UK, the EU, and Malaysia.
+  Other well-formed home locations add no derived legal context. See CAPABILITIES.md for the full,
   agreed capability set and the P1 (MVP) cut.
   Tech stack: Python >= 3.10; single-purpose CLI (argparse); stdlib json (zero runtime deps); deterministic core (optional
   LLM enrichment is later, never required); pytest; MIT; vendor-neutral.

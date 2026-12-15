@@ -77,7 +77,7 @@ load. That loading path does not validate provider-entry `jurisdiction` and
 ### Assign jurisdictions and blocs by hand
 
 The weekly coverage check runs `scripts/kb_drift.py` through `.github/workflows/kb-refresh.yml`.
-It reports:
+The action updates one standing review issue instead of opening duplicates. It reports:
 
 - Upstream providers and model families that the bundled knowledge bases do not cover.
 - Missing or invalid sovereignty mappings.
@@ -87,6 +87,11 @@ It reports:
 
 The check reports IDs and gaps. It never proposes or merges jurisdiction, sovereignty, or
 provenance assignments. A reviewer must make those judgments in the pull request.
+
+The [knowledge-base website](https://iolairus.github.io/borderlint/) is generated from the bundled
+JSON. It includes one page per provider and model developer, with residency, sovereignty,
+provenance, legal references, and curated data practices. Run `borderlint --version` to see the
+bundled knowledge base's last-reviewed date.
 
 Record upstream route aliases and out-of-scope names in `scripts/kb_drift_aliases.json`, with a
 reason for each ignored name. Use `residue` entries for acknowledged model IDs that need no action
@@ -179,3 +184,32 @@ entries. Your provenance prefixes take precedence even over longer bundled prefi
 
 Bug fixes, detection improvements, and documentation changes are welcome. Follow the OpenSpec
 workflow in `AGENTS.md` for every behaviour change, and keep each pull request to one concern.
+
+## Project development
+
+borderlint uses spec-first development with [OpenSpec](https://github.com/Fission-AI/OpenSpec).
+Every change starts with a reviewed proposal containing specifications, a design, and tasks. A
+`spec-reviewer` agent reviews it before implementation.
+
+To add the same workflow to another repository, run:
+
+```bash
+bash scripts/opsx-init.sh [--no-jira] /path/to/your/repo
+```
+
+The script creates `AGENTS.md`, `.claude/`, an empty `openspec/`, and `workflow.yaml`. Use
+`--no-jira` for the core loop: propose → review → apply → commit → ship.
+
+### AI-assistance record
+
+The coding agents used to build borderlint, scored on its three checks:
+
+| Model | Route | Residency | Sovereignty | Provenance |
+|---|---|---|---|---|
+| Claude Opus 4.8 | Anthropic, first-party | `us` | `us` | `us` (Anthropic) |
+| Claude Fable 5 | Anthropic, first-party | `us` | `us` | `us` (Anthropic) |
+| Kimi K3 | Moonshot, first-party | `cn` | `cn` | `cn` (Moonshot) |
+| Qwen 3.6 27B | local, self-hosted | `hk` — my desk, Hong Kong, China | `local` | `cn` (Alibaba) |
+| GLM 5.2 | OpenRouter → z.ai | `cn` | `cn` (+ `us` exposure at the router hop) | `cn` (Zhipu) |
+| Hunyuan 3 | OpenRouter → Novita AI | `unknown` | `us` (Novita, San Mateo; + router hop) | `cn` (Tencent) |
+| Muse-Glimmer 30B | local, self-hosted | `hk` — my desk, Hong Kong, China | `local` | `us` (Meta) |
