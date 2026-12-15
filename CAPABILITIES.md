@@ -10,15 +10,15 @@ comply with our data-residency policy?** Residency means the jurisdiction where 
 or stored.
 
 It scans code without running it, before deployment. It treats Western and Chinese providers
-evenly. It is designed for teams that work across Mainland China, Hong Kong, and other jurisdictions.
+evenly. Organisations in any jurisdiction can use it to enforce their own residency policy.
 
-> **v1 focus — Hong Kong & GBA companies.** borderlint v1 is built for organisations whose home
-> location is Hong Kong or the Greater Bay Area (GBA). It answers: does our AI data stay within Hong
-> Kong or the GBA, or leave it? It supports Hong Kong entities under PDPO and GBA or Mainland
-> entities under PIPL, including the GBA Standard Contract route between them.
+> **Home locations and legal context.** You can declare any well-formed country code as your home
+> location and use country codes in residency allow-lists. Curated legal context is available for
+> Hong Kong, Macao, Mainland China and the Mainland GBA cities, Japan, Korea, Singapore, Australia,
+> the UK, the EU, and Malaysia. Other home locations still work but add no derived legal context.
 >
-> Residency policies for arbitrary home jurisdictions, such as a US company's own rules, are
-> outside the v1 scope. Other supported APAC/EMEA home locations add informational legal context.
+> Hong Kong and GBA coverage includes PDPO, PIPL, and the GBA Standard Contract routes between Hong
+> Kong or Macao and the Mainland GBA cities.
 
 ## 2. Positioning
 
@@ -379,18 +379,20 @@ of P2 have shipped.
 - It does not decide which transfer arrangement applies to you. You choose the accepted entities
   and zones in your policy.
 - It does not resolve individual cities within `CN-GBA`.
-- It is not a global residency solver in v1. Hong Kong and the GBA remain the focus; other
-  supported home locations add informational context.
+- It does not provide legal advice or legal context for every home location. Curated legal context
+  covers the locations listed above; other well-formed home locations remain valid but add no
+  derived legal context.
 - GDPR remains a transfer reference, not a regime tag. Unmapped home locations add no derived
   legal context.
 
 ## 7. Primary users
 
-The v1 focus is companies based in Hong Kong or the Greater Bay Area:
+borderlint serves organisations that need to enforce AI data-residency policies in any jurisdiction,
+including teams operating across Hong Kong, the GBA, and other east-west routes:
 
 - Platform and DevOps leads who govern AI adoption across clouds and regions.
-- Regulated teams in finance, gaming, and health that operate across east-west boundaries.
-- Privacy and security engineers who need evidence of where AI data goes in CI.
+- Regulated teams in finance, gaming, and health that operate across jurisdictional boundaries.
+- Privacy and security engineers who need evidence of where AI data goes on their desks and in CI.
 
 ## 8. Guiding principles
 
