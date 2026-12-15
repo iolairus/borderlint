@@ -5364,6 +5364,7 @@ def test_readme_is_concise_and_preserves_quick_start_order():
 def test_readme_links_to_relocated_reference_sections():
     readme = _project_doc("README.md")
     for target in (
+        "docs/user-guide.md#scan-commands-and-options",
         "docs/user-guide.md#residency-sovereignty-and-provenance-policies",
         "docs/user-guide.md#home-locations-and-legal-references",
         "docs/user-guide.md#ci-pre-commit-and-coding-agent-integrations",

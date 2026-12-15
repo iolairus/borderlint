@@ -140,7 +140,8 @@ enrichment, payload classification, and supply-chain or container scanning remai
 
 ## Documentation
 
-- [User guide](docs/user-guide.md): commands, policies, integrations, detection, and outputs.
+- [User guide](docs/user-guide.md), including [scan commands and options](docs/user-guide.md#scan-commands-and-options),
+  policies, integrations, detection, and outputs.
 - [MCP servers and agent tools](docs/user-guide.md#model-context-protocol-servers-and-agent-tools).
 - [Langfuse and LangSmith detection](docs/user-guide.md#ai-observability-langfuse-and-langsmith).
 - [Output formats](docs/user-guide.md#output-formats), including evidence packs and Suricata rules.
