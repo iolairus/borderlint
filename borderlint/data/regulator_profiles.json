@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-23",
+  "updated": "2026-12-16",
   "note": "Advisory only. Hand-curated regulator profiles that pre-seed the init wizard's allow-list walk with conservative defaults derived from each regulator's published guidance as of the retrieval date. Never legal advice; never a determination of filing sufficiency; every seeded jurisdiction remains operator-editable in the walk. Never auto-updated from regulator websites.",
   "schema": {
     "profile": {
@@ -41,6 +41,36 @@
       },
       "notes": "Conservative product-policy seed informed by the MAS Information Paper on Artificial Intelligence (including Generative AI) Model Risk Management (05 Dec 2024), which remains the current citation. The final Guidelines on Artificial Intelligence Risk Management for Financial Institutions were issued on 07 Oct 2026, take effect on 07 Oct 2027, and Sections 5-6 are due on 07 Oct 2028; they complement rather than supersede the paper and do not impose an onshore-only rule. The home seat (sg) is always seeded; extend the allow-list in the walk only where your outsourcing, PDPA and model-risk assessments support it.",
       "reviewed": "2026-11-23"
+    },
+    "pcpd": {
+      "seats": ["hk"],
+      "regulator": "Office of the Privacy Commissioner for Personal Data, Hong Kong (PCPD)",
+      "citation": {
+        "url": "https://www.pcpd.org.hk/english/resources_centre/publications/files/guidance_model_contractual_clauses.pdf",
+        "retrieved": "2026-12-16"
+      },
+      "defaults": {
+        "non-pii": ["hk"],
+        "employee-pii": ["hk"],
+        "customer-pii": ["hk"]
+      },
+      "notes": "Conservative product-policy seed informed by the PCPD Guidance on Recommended Model Contractual Clauses for Cross-border Transfer of Personal Data (May 2022). The guidance recommends contractual and governance safeguards and states that PDPO section 33 is not yet in operation; it does not mandate onshore-only processing. The home seat (hk) is always seeded; review permitted jurisdictions, retention, security, onward transfers, and your own PDPO assessment before adding destinations.",
+      "reviewed": "2026-12-16"
+    },
+    "oaic": {
+      "seats": ["au"],
+      "regulator": "Office of the Australian Information Commissioner (OAIC)",
+      "citation": {
+        "url": "https://www.oaic.gov.au/privacy/australian-privacy-principles/australian-privacy-principles-guidelines/chapter-8-app-8-cross-border-disclosure-of-personal-information",
+        "retrieved": "2026-12-16"
+      },
+      "defaults": {
+        "non-pii": ["au"],
+        "employee-pii": ["au"],
+        "customer-pii": ["au"]
+      },
+      "notes": "Conservative product-policy seed informed by the OAIC APP Guidelines, Chapter 8: APP 8 Cross-border disclosure of personal information (current version 1.3, 3 Oct 2025). APP 8.1 reasonable steps and section 16C accountability do not impose an onshore-only rule, and exceptions apply. The home seat (au) is always seeded; assess overseas recipients, contractual safeguards, and applicable exceptions before adding destinations.",
+      "reviewed": "2026-12-16"
     }
   }
 }

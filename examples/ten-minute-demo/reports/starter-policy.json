@@ -1,0 +1,27 @@
+{
+  "home_location": "hk",
+  "on_unknown": "warn",
+  "classifications": {
+    "customer-pii": [
+      "hk",
+      "cn",
+      "local",
+      "unknown",
+      "us"
+    ],
+    "non-pii": [
+      "hk",
+      "cn",
+      "local",
+      "unknown",
+      "us"
+    ]
+  },
+  "_profile": {
+    "id": "hkma",
+    "regulator": "Hong Kong Monetary Authority (HKMA)",
+    "guidance_url": "https://brdr.hkma.gov.hk/eng/doc-ldg/docId/20261015-2-EN",
+    "retrieved": "2026-11-23",
+    "reviewed": "2026-11-23"
+  }
+}

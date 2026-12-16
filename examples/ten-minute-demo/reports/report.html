@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>borderlint — AI data-flow &amp; residency report</title>
+<style>
+body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;margin:2rem auto;max-width:62rem;padding:0 1rem;color:#1a1a1a}
+h1{font-size:1.4rem}h2{font-size:1.1rem;margin-top:1.6rem}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.4rem 0}
+th,td{border:1px solid #ccc;padding:.35rem .5rem;text-align:left;vertical-align:top}
+th{background:#f5f5f5}
+table.meta{width:auto}
+code{font-family:ui-monospace,monospace;font-size:.85em}
+.chip{padding:.1rem .45rem;border-radius:.6rem;font-weight:600;font-size:.8rem}
+.chip.fail{background:#fdd;color:#900}.chip.warn{background:#fe9;color:#850}
+.chip.waived{background:#eee;color:#555}.chip.ok{background:#dfd;color:#060}
+tr.reasons td{border-top:0;color:#900;font-size:.85rem}
+</style>
+</head>
+<body>
+<h1>borderlint — AI data-flow &amp; residency report</h1>
+<table class="meta">
+<tr><th>Tool</th><td>borderlint 1.19.7</td></tr>
+<tr><th>KB last reviewed</th><td>providers 2026-12-06 / sovereignty 2026-12-06 / provenance 2026-12-14</td></tr>
+<tr><th>Scan timestamp (UTC)</th><td>1970-01-01T00:00:00Z</td></tr>
+<tr><th>Scanned path</th><td>examples/gba-resident-app</td></tr>
+<tr><th>Git commit</th><td>82cd65e692601b843ff1a449ff74e682d8c9fc87</td></tr>
+<tr><th>Policy SHA-256</th><td>73ec8cba0d88fe2146e260189ab4c0f0408a03435c7f22e5133020e8f48f215e</td></tr>
+<tr><th>Classification</th><td>customer-pii</td></tr>
+<tr><th>Home location</th><td>hk</td></tr>
+</table>
+<h2>Mainland GBA <code>CN-GBA</code></h2>
+<table>
+<tr><th>Severity</th><th>Provider</th><th>Residency</th><th>Sovereignty</th><th>Weights</th><th>Model</th><th>Location</th><th>Evidence</th></tr>
+<tr><td><span class="chip fail">fail</span></td><td>Internal endpoint (inference)</td><td>Mainland GBA</td><td>Unknown</td><td>Unknown</td><td>—</td><td><code>examples/gba-resident-app/internal-endpoints.json:3</code></td><td><code>endpoint_reference: llm-sz.acme.cn</code></td></tr>
+<tr class="reasons"><td colspan="8">! jurisdiction outside the allow-list for this data class</td></tr>
+<tr><td><span class="chip fail">fail</span></td><td>Internal endpoint (inference)</td><td>Mainland GBA</td><td>Unknown</td><td>Unknown</td><td>—</td><td><code>examples/gba-resident-app/config/app.yaml:4</code></td><td><code>endpoint_reference: llm-sz.acme.cn</code></td></tr>
+<tr class="reasons"><td colspan="8">! jurisdiction outside the allow-list for this data class</td></tr>
+<tr><td><span class="chip fail">fail</span></td><td>Internal endpoint (inference)</td><td>Mainland GBA</td><td>Unknown</td><td>Unknown</td><td>—</td><td><code>examples/gba-resident-app/config/app.yaml:4</code></td><td><code>config_endpoint: llm-sz.acme.cn</code></td></tr>
+<tr class="reasons"><td colspan="8">! jurisdiction outside the allow-list for this data class</td></tr>
+<tr><td><span class="chip fail">fail</span></td><td>Internal endpoint (inference)</td><td>Mainland GBA</td><td>Unknown</td><td>Mainland China</td><td>qwen3 — Alibaba</td><td><code>examples/gba-resident-app/src/llm.ts:4</code></td><td><code>endpoint_reference: llm-sz.acme.cn</code></td></tr>
+<tr class="reasons"><td colspan="8">! jurisdiction outside the allow-list for this data class</td></tr>
+</table>
+<h2>Mainland China <code>cn</code></h2>
+<table>
+<tr><th>Severity</th><th>Provider</th><th>Residency</th><th>Sovereignty</th><th>Weights</th><th>Model</th><th>Location</th><th>Evidence</th></tr>
+<tr><td><span class="chip fail">fail</span></td><td>DeepSeek (inference)</td><td>Mainland China</td><td>Mainland China</td><td>Mainland China</td><td>—</td><td><code>examples/gba-resident-app/config/app.yaml:6</code></td><td><code>endpoint_reference: api.deepseek.com</code></td></tr>
+<tr class="reasons"><td colspan="8">! jurisdiction outside the allow-list for this data class</td></tr>
+<tr><td><span class="chip fail">fail</span></td><td>DeepSeek (inference)</td><td>Mainland China</td><td>Mainland China</td><td>Mainland China</td><td>—</td><td><code>examples/gba-resident-app/config/app.yaml:6</code></td><td><code>config_endpoint: api.deepseek.com</code></td></tr>
+<tr class="reasons"><td colspan="8">! jurisdiction outside the allow-list for this data class</td></tr>
+</table>
+<h2>Local <code>local</code></h2>
+<table>
+<tr><th>Severity</th><th>Provider</th><th>Residency</th><th>Sovereignty</th><th>Weights</th><th>Model</th><th>Location</th><th>Evidence</th></tr>
+<tr><td><span class="chip ok">ok</span></td><td>Local inference (inference)</td><td>Local</td><td>Local</td><td>Unknown</td><td>—</td><td><code>examples/gba-resident-app/config/app.yaml:8</code></td><td><code>config_endpoint: localhost</code></td></tr>
+</table>
+<h2>Unknown (region-dependent) <code>unknown</code></h2>
+<table>
+<tr><th>Severity</th><th>Provider</th><th>Residency</th><th>Sovereignty</th><th>Weights</th><th>Model</th><th>Location</th><th>Evidence</th></tr>
+<tr><td><span class="chip fail">fail</span></td><td>Custom / OpenAI-compatible endpoint (inference)</td><td>Unknown (region-dependent)</td><td>Unknown</td><td>Mainland China</td><td>qwen3 — Alibaba</td><td><code>examples/gba-resident-app/src/llm.ts:7</code></td><td><code>api_call: /v1/chat/completions</code></td></tr>
+<tr class="reasons"><td colspan="8">! jurisdiction could not be determined</td></tr>
+</table>
+<h2>United States <code>us</code></h2>
+<table>
+<tr><th>Severity</th><th>Provider</th><th>Residency</th><th>Sovereignty</th><th>Weights</th><th>Model</th><th>Location</th><th>Evidence</th></tr>
+<tr><td><span class="chip fail">fail</span></td><td>GitHub (service)</td><td>United States</td><td>United States</td><td>Unknown</td><td>—</td><td><code>examples/gba-resident-app/.mcp.json:3</code></td><td><code>mcp_server: github -&gt; @modelcontextprotocol/server-github</code></td></tr>
+<tr class="reasons"><td colspan="8">! jurisdiction outside the allow-list for this data class</td></tr>
+<tr><td><span class="chip fail">fail</span></td><td>OpenAI (inference)</td><td>United States</td><td>United States</td><td>Mainland China</td><td>qwen3 — Alibaba</td><td><code>examples/gba-resident-app/src/llm.ts:1</code></td><td><code>sdk_import: openai</code></td></tr>
+<tr class="reasons"><td colspan="8">! jurisdiction outside the allow-list for this data class</td></tr>
+</table>
+<h2>Cross-border context (references only)</h2>
+<p>Regimes implicated: PDPO, PIPL</p>
+<ul>
+<li><a href="https://www.digitalpolicy.gov.hk/en/our_work/digital_infrastructure/mainland/gbacbdf/cross-boundary_data_flow/index.html">GBA Standard Contract (Mainland, Hong Kong)</a> — Facilitated personal-information transfer between Hong Kong and the nine Mainland GBA cities.</li>
+<li><a href="https://www.cac.gov.cn/2024-03/22/c_1712776611775634.htm">PIPL cross-border transfer</a> — Mainland China cross-border PI: CAC security assessment, standard contract, or certification (Provisions on Promoting and Regulating Cross-Border Data Flows, 2024).</li>
+</ul>
+<p>Summary: 9 fail, 0 warn, 0 waived, 1 ok</p>
+</body>
+</html>

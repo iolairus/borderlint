@@ -6,6 +6,7 @@ short introduction, start with the [README](../README.md).
 ## Contents
 
 - [Scan commands and options](#scan-commands-and-options)
+- [Ten-minute demo](#ten-minute-demo)
 - [Residency, sovereignty, and provenance policies](#residency-sovereignty-and-provenance-policies)
 - [Home locations and legal references](#home-locations-and-legal-references)
 - [CI, pre-commit, and coding-agent integrations](#ci-pre-commit-and-coding-agent-integrations)
@@ -31,7 +32,7 @@ python -m borderlint scan ./service --policy residency.json --classification cus
   `local`, including `unknown`. Otherwise it exits zero.
 - Use `init [path]` to create `residency.json` through a short interview. For scripts, provide both
   values: `borderlint init . --home hk --classes customer-pii,non-pii`.
-- Add `--profile hkma` or `--profile mas` to start with conservative choices from a bundled
+- Add `--profile hkma`, `mas`, `pcpd`, or `oaic` to start with conservative choices from a bundled
   regulator profile. borderlint shows the source and retrieval date, and records them in the policy.
   You can remove every suggested jurisdiction. Profiles are starting points, not legal advice.
 - Accept a reviewed flow with `# borderlint: allow <reason>` or the equivalent comment syntax for
@@ -42,6 +43,23 @@ Without `--policy`, borderlint runs in inventory mode and exits zero. With a pol
 non-zero when it finds a violation in text, JSON, Mermaid, or SARIF format. Your CI system then
 fails the job. [Export formats](#output-formats) always exit zero so you can save evidence even
 after a violation.
+
+## Ten-minute demo
+
+From a source checkout with borderlint installed, run:
+
+```bash
+examples/ten-minute-demo/run.sh /tmp/borderlint-demo
+```
+
+The [demo guide](../examples/ten-minute-demo/README.md) explains the real inventory, remediation,
+intentional policy violations, MCP finding, and Claude Code workflow. Select HKMA, MAS, PCPD, or
+OAIC with the documented `PROFILE` and `DEMO_HOME` pair.
+
+Review the [example reports](../examples/ten-minute-demo/reports/), copy the
+[SARIF pull-request workflow](../examples/ten-minute-demo/github-actions-sarif.yml), and use the
+[control-mapping guide](control-mapping.md) for risk discussions. The reports and mappings provide
+static evidence, not proof of transmission or regulatory compliance.
 
 ## Residency, sovereignty, and provenance policies
 

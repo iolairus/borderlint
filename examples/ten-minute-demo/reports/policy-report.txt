@@ -1,0 +1,41 @@
+borderlint — AI data-flow & residency report
+==============================================
+[FAIL] Custom / OpenAI-compatible endpoint -> Unknown (region-dependent) | sovereignty: Unknown | weights: Mainland China
+        examples/gba-resident-app/src/llm.ts:7 (api_call: /v1/chat/completions) [model: qwen3 — Alibaba]
+           ! jurisdiction could not be determined
+             → Jurisdiction could not be determined statically. Verify the endpoint or add it to the provider KB.
+[FAIL] DeepSeek -> Mainland China | sovereignty: Mainland China | weights: Mainland China
+        examples/gba-resident-app/config/app.yaml:6 (endpoint_reference: api.deepseek.com)
+           ! jurisdiction outside the allow-list for this data class
+             → DeepSeek resolves to Mainland China, which is not allowed for this data class. Update the policy allow-list or change the provider/endpoint.
+        examples/gba-resident-app/config/app.yaml:6 (config_endpoint: api.deepseek.com)
+           ! jurisdiction outside the allow-list for this data class
+             → DeepSeek resolves to Mainland China, which is not allowed for this data class. Update the policy allow-list or change the provider/endpoint.
+[FAIL] GitHub -> United States | sovereignty: United States | weights: Unknown
+        examples/gba-resident-app/.mcp.json:3 (mcp_server: github -> @modelcontextprotocol/server-github)
+           ! jurisdiction outside the allow-list for this data class
+             → GitHub resolves to United States, which is not allowed for this data class. Update the policy allow-list or change the provider/endpoint.
+[FAIL] Internal endpoint -> Mainland GBA | sovereignty: Unknown | weights: Mainland China, Unknown
+        examples/gba-resident-app/internal-endpoints.json:3 (endpoint_reference: llm-sz.acme.cn)
+           ! jurisdiction outside the allow-list for this data class
+             → Internal endpoint resolves to Mainland GBA, which is not allowed for this data class. Update the policy allow-list or change the provider/endpoint.
+        examples/gba-resident-app/config/app.yaml:4 (endpoint_reference: llm-sz.acme.cn)
+           ! jurisdiction outside the allow-list for this data class
+             → Internal endpoint resolves to Mainland GBA, which is not allowed for this data class. Update the policy allow-list or change the provider/endpoint.
+        examples/gba-resident-app/config/app.yaml:4 (config_endpoint: llm-sz.acme.cn)
+           ! jurisdiction outside the allow-list for this data class
+             → Internal endpoint resolves to Mainland GBA, which is not allowed for this data class. Update the policy allow-list or change the provider/endpoint.
+        examples/gba-resident-app/src/llm.ts:4 (endpoint_reference: llm-sz.acme.cn) [model: qwen3 — Alibaba]
+           ! jurisdiction outside the allow-list for this data class
+             → Internal endpoint resolves to Mainland GBA, which is not allowed for this data class. Update the policy allow-list or change the provider/endpoint.
+[ OK ] Local inference -> Local | sovereignty: Local | weights: Unknown
+        examples/gba-resident-app/config/app.yaml:8 (config_endpoint: localhost)
+[FAIL] OpenAI -> United States | sovereignty: United States | weights: Mainland China
+        examples/gba-resident-app/src/llm.ts:1 (sdk_import: openai) [model: qwen3 — Alibaba]
+           ! jurisdiction outside the allow-list for this data class
+             → OpenAI resolves to United States, which is not allowed for this data class. Update the policy allow-list or change the provider/endpoint.
+
+Regimes implicated: PDPO, PIPL
+Reference: GBA Standard Contract (Mainland, Hong Kong) — Facilitated personal-information transfer between Hong Kong and the nine Mainland GBA cities. https://www.digitalpolicy.gov.hk/en/our_work/digital_infrastructure/mainland/gbacbdf/cross-boundary_data_flow/index.html
+Reference: PIPL cross-border transfer — Mainland China cross-border PI: CAC security assessment, standard contract, or certification (Provisions on Promoting and Regulating Cross-Border Data Flows, 2024). https://www.cac.gov.cn/2024-03/22/c_1712776611775634.htm
+Summary: 9 fail, 0 warn, 0 waived, 1 ok

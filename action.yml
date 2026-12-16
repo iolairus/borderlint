@@ -16,14 +16,22 @@ inputs:
   format:
     description: "text | json | mermaid | sarif | sbom | evidence | html | badge | suricata"
     default: text
+  output:
+    description: Optional path for the report file; the report still prints to the console
+    default: ""
 runs:
   using: composite
   steps:
     - shell: bash
       run: |
         # Install borderlint from this action's own checkout — no token needed even when private.
+        set -o pipefail
         python3 -m pip install --quiet "${{ github.action_path }}"
         args=(scan "${{ inputs.path }}" --format "${{ inputs.format }}")
         [ -n "${{ inputs.policy }}" ] && args+=(--policy "${{ inputs.policy }}")
         [ -n "${{ inputs.classification }}" ] && args+=(--classification "${{ inputs.classification }}")
-        python3 -m borderlint "${args[@]}"
+        if [ -n "${{ inputs.output }}" ]; then
+          python3 -m borderlint "${args[@]}" | tee "${{ inputs.output }}"
+        else
+          python3 -m borderlint "${args[@]}"
+        fi

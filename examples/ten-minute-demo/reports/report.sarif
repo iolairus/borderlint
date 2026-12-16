@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "borderlint",
+          "informationUri": "https://github.com/iolairus/borderlint"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "residency",
+          "level": "error",
+          "message": {
+            "text": "GitHub -> United States (sovereignty United States, weights Unknown): jurisdiction outside the allow-list for this data class"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/gba-resident-app/.mcp.json"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "residency",
+          "level": "error",
+          "message": {
+            "text": "Internal endpoint -> Mainland GBA (sovereignty Unknown, weights Unknown): jurisdiction outside the allow-list for this data class"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/gba-resident-app/internal-endpoints.json"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "residency",
+          "level": "error",
+          "message": {
+            "text": "Internal endpoint -> Mainland GBA (sovereignty Unknown, weights Unknown): jurisdiction outside the allow-list for this data class"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/gba-resident-app/config/app.yaml"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "residency",
+          "level": "error",
+          "message": {
+            "text": "DeepSeek -> Mainland China (sovereignty Mainland China, weights Mainland China): jurisdiction outside the allow-list for this data class"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/gba-resident-app/config/app.yaml"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "residency",
+          "level": "error",
+          "message": {
+            "text": "Internal endpoint -> Mainland GBA (sovereignty Unknown, weights Unknown): jurisdiction outside the allow-list for this data class"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/gba-resident-app/config/app.yaml"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "residency",
+          "level": "error",
+          "message": {
+            "text": "DeepSeek -> Mainland China (sovereignty Mainland China, weights Mainland China): jurisdiction outside the allow-list for this data class"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/gba-resident-app/config/app.yaml"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "ai-data-flow",
+          "level": "note",
+          "message": {
+            "text": "Local inference -> Local (sovereignty Local, weights Unknown): allowed"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/gba-resident-app/config/app.yaml"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "residency",
+          "level": "error",
+          "message": {
+            "text": "OpenAI -> United States (sovereignty United States, weights Mainland China): jurisdiction outside the allow-list for this data class"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/gba-resident-app/src/llm.ts"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "residency",
+          "level": "error",
+          "message": {
+            "text": "Internal endpoint -> Mainland GBA (sovereignty Unknown, weights Mainland China): jurisdiction outside the allow-list for this data class"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/gba-resident-app/src/llm.ts"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "unknown",
+          "level": "error",
+          "message": {
+            "text": "Custom / OpenAI-compatible endpoint -> Unknown (region-dependent) (sovereignty Unknown, weights Mainland China): jurisdiction could not be determined"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/gba-resident-app/src/llm.ts"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
