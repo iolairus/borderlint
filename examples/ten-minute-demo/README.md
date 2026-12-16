@@ -72,7 +72,8 @@ its intentional enforcement example; your selected profile changes the generated
    `.github/workflows/borderlint.yml` in your repository.
 2. Replace `residency.json` and `customer-pii` with your policy path and data class.
 3. Keep the workflow's `contents: read` and `security-events: write` permissions.
-4. Review the SARIF annotations on the pull request. The borderlint step still fails the job when it
+4. Use borderlint `v1.20.0` or later; earlier Action releases do not support `output`.
+5. Review the SARIF annotations on the pull request. The borderlint step still fails the job when it
    finds a violation; the upload step runs afterwards so the evidence remains available.
 
 GitHub may not grant `security-events: write` to workflows for pull requests from forks. In that

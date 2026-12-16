@@ -28,3 +28,9 @@
 - [x] 5.1 Run the demo end to end for all four profile choices; validate every generated report, MCP finding, remediation message, policy provenance, expected violation, and unexpected-error handling (design D1–D6; specs: runnable demo, adoption workflow, profiles)
 - [x] 5.2 Verify local Action output and exit behaviour and inspect the pull-request recipe for SARIF upload, permissions, always-run upload, job failure, and fork guidance; check all documentation links (design D3, D4, D8)
 - [x] 5.3 Run the full pytest suite, build the package, run `git diff --check`, run `openspec validate ten-minute-demo --strict`, and review the final diff for scope and generated-artifact fidelity (design D2–D8)
+
+## 6. Correct independent-review findings
+
+- [x] 6.1 Return non-zero when an expected violation scan exits zero; add a regression test where inventory and init succeed before the unexpected enforcement result (design D2; spec: unexpected demo errors)
+- [x] 6.2 Coordinate the SARIF recipe and current examples with the `v1.20.0` package/Action version, regenerate reports, and record the release requirement (design D9; spec: Action output and SARIF annotations)
+- [x] 6.3 Re-run the review reproductions, full pytest suite, package build, report regeneration comparison, strict OpenSpec validation, and `git diff --check` (design D2, D9)

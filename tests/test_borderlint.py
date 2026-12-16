@@ -5558,3 +5558,35 @@ def test_control_mapping_has_primary_sources_and_limits():
         assert control in doc
     assert "does not show that an organisation or system complies" in doc
     assert "does not inspect payloads, observe network traffic, prove that a transmission occurred" in doc
+
+
+def test_ten_minute_demo_rejects_unexpected_clean_enforcement(tmp_path):
+    import sys
+
+    fake_python = tmp_path / "fake-python"
+    fake_python.write_text(
+        "#!/bin/sh\n"
+        "for arg in \"$@\"; do\n"
+        "  if [ \"$arg\" = \"--policy\" ]; then exit 0; fi\n"
+        "done\n"
+        f"exec \"{sys.executable}\" \"$@\"\n",
+        encoding="utf-8")
+    fake_python.chmod(0o755)
+    out = tmp_path / "out"
+    result = _run_demo(out, python=str(fake_python))
+    assert (out / "inventory.txt").is_file()
+    assert (out / "starter-policy.json").is_file()
+    assert result.returncode == 1
+    assert "expected policy violation exit 1, got 0" in result.stderr
+    assert "Demo complete" not in result.stdout
+
+
+def test_sarif_recipe_uses_current_action_release():
+    metadata = _project_doc("pyproject.toml")
+    version = re.search(r'^version = "([^"]+)"', metadata, re.MULTILINE).group(1)
+    workflow = _project_doc("examples/ten-minute-demo/github-actions-sarif.yml")
+    assert f"uses: iolairus/borderlint@v{version}" in workflow
+    assert "output: borderlint.sarif" in workflow
+    action = _project_doc("action.yml")
+    assert re.search(r"^  output:\n", action, re.MULTILINE)
+    assert 'tee "${{ inputs.output }}"' in action

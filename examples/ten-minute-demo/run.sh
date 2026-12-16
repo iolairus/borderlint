@@ -37,6 +37,9 @@ expect_violation() {
   set -e
   if [ "$rc" -ne 1 ]; then
     echo "expected policy violation exit 1, got $rc" >&2
+    if [ "$rc" -eq 0 ]; then
+      return 1
+    fi
     return "$rc"
   fi
 }

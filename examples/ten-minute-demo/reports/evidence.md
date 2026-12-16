@@ -2,11 +2,11 @@
 
 ## Audit envelope
 
-- Tool: borderlint 1.19.7
+- Tool: borderlint 1.20.0
 - KB last reviewed: providers 2026-12-06 / sovereignty 2026-12-06 / provenance 2026-12-14
 - Scan timestamp (UTC): 1970-01-01T00:00:00Z
 - Scanned path: examples/gba-resident-app
-- Git commit: 82cd65e692601b843ff1a449ff74e682d8c9fc87
+- Git commit: 1e09c214ecb79392933c0d328b0f0b07d33ed244
 - Policy SHA-256: 73ec8cba0d88fe2146e260189ab4c0f0408a03435c7f22e5133020e8f48f215e
 - Classification: customer-pii
 - Home location: hk

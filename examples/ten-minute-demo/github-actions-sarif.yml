@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check AI data flows
-        uses: iolairus/borderlint@v1.19.7
+        uses: iolairus/borderlint@v1.20.0
         with:
           path: .
           policy: residency.json

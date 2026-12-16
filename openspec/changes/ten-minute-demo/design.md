@@ -46,6 +46,8 @@ The Action currently writes only to standard output, so a consuming workflow can
 
 - **D8 — Make the demo discoverable without bloating the README.** Add one prominent README link and integrate the demo, profile choices, PR annotations, Claude Code setup, and control map into `docs/user-guide.md` and `CAPABILITIES.md`. Keep the README within its 180-line contract. Verify local links and all four profile workflows.
 
+- **D9 — Coordinate the Action input with a minor release.** Set package metadata and current examples to `v1.20.0`, including the SARIF recipe, and regenerate example reports with that version. Publish the tag before directing consumers to the new workflow. Alternative: pin the old `v1.19.7` or use an unpinned branch; rejected because the former lacks `output` and the latter is not a stable, reviewed release reference.
+
 ## Risks / Trade-offs
 
 - [A demo could hide a real failure while expecting a violation] → accept exit 1 only for the two enforcement commands and fail immediately for every other unexpected status.

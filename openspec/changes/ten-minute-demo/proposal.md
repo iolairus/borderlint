@@ -28,6 +28,7 @@ borderlint already has the CLI, Action, explanations, profiles, SARIF, MCP suppo
 
 - Add demo runner, documentation, workflow, and generated examples under `examples/ten-minute-demo/`; reuse the existing GBA sample where practical.
 - Update `action.yml`, `borderlint/data/regulator_profiles.json`, README/user documentation, capability status, and existing tests.
+- Coordinate the new Action input and version-pinned examples with the minor `v1.20.0` package release.
 - No scanner, policy-engine, report-schema, or runtime dependency changes.
 
 ## Non-goals
