@@ -312,6 +312,7 @@ of P2 have shipped.
 | C11 | Optional per-class sovereignty allow-lists (§3.1) | ✅ |
 | C12 | Optional per-class provenance allow-lists (§3.2) | ✅ |
 | C13 | Evidence pack with audit details, waiver and data-practices registers, and legal annexes; organisation-supplied fields remain marked blanks | ✅ |
+| C14 | Concise control mapping to primary-cited HKMA, MAS, PCPD, and OAIC guidance, with explicit compliance limits | ✅ |
 
 ### D. Reporting and output
 
@@ -326,6 +327,7 @@ of P2 have shipped.
 | D7 | Self-contained HTML report with no scripts or fetched resources | ✅ |
 | D8 | Shields.io badge JSON for CI dashboards and pull requests; always exits zero | ✅ |
 | D9 | Deterministic Suricata TLS-SNI alert rules from knowledge-base endpoints and an optional policy; always exits zero | ✅ |
+| D10 | Runnable ten-minute demo with real, shareable text, SARIF, evidence, and HTML reports | ✅ |
 
 ### E. Integration
 
@@ -339,6 +341,7 @@ of P2 have shipped.
 | E6 | Per-run `--classification` input | ✅ |
 | E7 | Supply-chain and container scanning | later |
 | E8 | Claude Code plugin and rules, Claude Code skill, and Cursor rules that scan before adding AI dependencies and report new flows | ✅ |
+| E9 | Action report-file output and a SARIF pull-request annotation workflow that preserves CI enforcement | ✅ |
 
 ### F. Knowledge base
 

@@ -33,6 +33,9 @@ borderlint init .        # Answer a short interview to create residency.json.
 borderlint scan . --policy residency.json --classification customer-pii
 ```
 
+Try the [ten-minute demo](examples/ten-minute-demo/README.md) to generate real findings, remediation,
+and reports for your risk team with one command.
+
 A policy violation looks like this. Add `--explain` to include the arrow lines:
 
 ```text
@@ -101,7 +104,7 @@ and link to cross-border references. These details never change the verdict. See
 Use the same scan command in any pipeline. With GitHub Actions, use the composite action:
 
 ```yaml
-- uses: iolairus/borderlint@v1.19.7
+- uses: iolairus/borderlint@v1.20.0
   with: { path: ., policy: residency.json, classification: customer-pii }
 ```
 
@@ -118,7 +121,7 @@ for GitLab CI, Jenkins, pre-commit, Claude Code, and Cursor.
 | Providers | 145 bundled providers across Western, Chinese, and other blocs, with regional endpoint handling for AWS, Azure, GCP Vertex, Aliyun, and Huawei |
 | Jurisdictions | Country codes, `CN-GBA`, `GBA`, `local`, and `unknown`; `uk` as an alias for `gb` |
 | Policy | Data-class allow-lists, provider allow/deny rules, configurable failures, unknown handling, inline waivers, and optional sovereignty and provenance blocks |
-| Legal context | Regime tags and transfer references for supported home locations, plus cited HKMA and MAS starter profiles |
+| Legal context | Regime tags and transfer references for supported home locations, plus cited HKMA, MAS, PCPD, and OAIC starter profiles |
 | Data practices | Cited training-default, retention, subprocessor, and enterprise-tier facts in evidence packs and provider pages; never part of a verdict |
 | Reports | Text, JSON, Mermaid, SARIF, AI data-flow software bill of materials (SBOM), evidence, HTML, badge, and Suricata |
 | Workflows | Desktop CLI, GitHub Actions, GitLab CI, Jenkins, pre-commit, Claude Code, and Cursor |
@@ -142,6 +145,9 @@ enrichment, payload classification, and supply-chain or container scanning remai
 
 - [User guide](docs/user-guide.md), including [scan commands and options](docs/user-guide.md#scan-commands-and-options),
   policies, integrations, detection, and outputs.
+- [Example reports](examples/ten-minute-demo/reports/) and the
+  [SARIF pull-request workflow](examples/ten-minute-demo/github-actions-sarif.yml).
+- [Control mapping](docs/control-mapping.md) for engineering, privacy, and risk review.
 - [MCP servers and agent tools](docs/user-guide.md#model-context-protocol-servers-and-agent-tools).
 - [Langfuse and LangSmith detection](docs/user-guide.md#ai-observability-langfuse-and-langsmith).
 - [Output formats](docs/user-guide.md#output-formats), including evidence packs and Suricata rules.

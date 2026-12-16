@@ -2977,7 +2977,7 @@ def _rp():
 def test_regulator_profiles_schema():
     from borderlint import kb as kbmod
     rp = _rp()
-    assert {"hkma", "mas"} <= set(rp)
+    assert {"hkma", "mas", "pcpd", "oaic"} <= set(rp)
     for pid, profile in rp.items():
         assert profile["seats"], pid
         for seat in profile["seats"]:
@@ -3077,6 +3077,34 @@ def test_init_profile_noninteractive_union():
     assert set(cp) == {"hk", "us"}           # hk-only profile + home + observed
     assert set(np) == {"hk", "us"}           # hk-only profile + observed non-pii flow
     assert "CN-GBA" not in np                 # GBA personal-information terms do not seed non-PII
+
+
+@pytest.mark.parametrize("profile_id,home,regulator", [
+    ("pcpd", "hk", "Privacy Commissioner for Personal Data"),
+    ("oaic", "au", "Office of the Australian Information Commissioner"),
+])
+def test_apac_privacy_profile_init(profile_id, home, regulator, capsys):
+    import argparse
+    from borderlint.init import run_init
+    from borderlint.policy import load_policy
+
+    profile = _rp()[profile_id]
+    assert profile["seats"] == [home]
+    assert profile["citation"]["retrieved"] == profile["reviewed"] == "2026-12-16"
+    for data_class in ("non-pii", "employee-pii", "customer-pii"):
+        assert profile["defaults"][data_class] == [home]
+    assert "onshore" in profile["notes"] and "not" in profile["notes"]
+
+    out = _init_tmp()
+    ns = argparse.Namespace(path=_FIXTURE, home=home, classes="customer-pii,non-pii",
+                            output=out, force=False, profile=profile_id)
+    assert run_init(ns) == 0
+    err = capsys.readouterr().err
+    assert regulator in err and "not legal advice" in err
+    doc = load_policy(out)
+    assert doc["home_location"] == home
+    assert doc["_profile"]["id"] == profile_id
+    assert doc["_profile"]["guidance_url"] == profile["citation"]["url"]
 
 
 def test_init_emitted_policy_loads_and_shape_matches():
@@ -4862,7 +4890,7 @@ def test_wave12_kb_and_regulator_review_dates_and_defaults():
     with open("borderlint/data/data_practices.json", encoding="utf-8") as fh:
         assert json.load(fh)["updated"] == "2026-11-23"
     with open("borderlint/data/regulator_profiles.json", encoding="utf-8") as fh:
-        assert json.load(fh)["updated"] == "2026-11-23"
+        assert json.load(fh)["updated"] == "2026-12-16"
 
     profiles = _rp()
     hkma = profiles["hkma"]
@@ -5364,6 +5392,10 @@ def test_readme_is_concise_and_preserves_quick_start_order():
 def test_readme_links_to_relocated_reference_sections():
     readme = _project_doc("README.md")
     for target in (
+        "examples/ten-minute-demo/README.md",
+        "examples/ten-minute-demo/reports/",
+        "examples/ten-minute-demo/github-actions-sarif.yml",
+        "docs/control-mapping.md",
         "docs/user-guide.md#scan-commands-and-options",
         "docs/user-guide.md#residency-sovereignty-and-provenance-policies",
         "docs/user-guide.md#home-locations-and-legal-references",
@@ -5379,7 +5411,8 @@ def test_readme_links_to_relocated_reference_sections():
 
 
 def test_current_documentation_local_links_and_anchors_resolve():
-    for name in ("README.md", "docs/user-guide.md", "CAPABILITIES.md", "CONTRIBUTING.md"):
+    for name in ("README.md", "docs/user-guide.md", "docs/control-mapping.md",
+                 "examples/ten-minute-demo/README.md", "CAPABILITIES.md", "CONTRIBUTING.md"):
         path = _PROJECT_ROOT / name
         text = path.read_text(encoding="utf-8")
         for target in re.findall(r"(?<!!)\[[^]]*\]\(([^)]+)\)", text):
@@ -5392,3 +5425,168 @@ def test_current_documentation_local_links_and_anchors_resolve():
                 assert destination.suffix == ".md", (name, target)
                 anchors = _markdown_anchors(destination.read_text(encoding="utf-8"))
                 assert anchor in anchors, (name, target)
+
+
+# --- Ten-minute demo -----------------------------------------------------------
+
+
+def test_ten_minute_demo_mcp_fixture():
+    from borderlint.detect import scan
+
+    findings = scan("examples/gba-resident-app", kb)
+    mcp = [d for d in findings if d.kind == "mcp_server"]
+    assert len(mcp) == 1
+    assert mcp[0].provider_id == "github" and mcp[0].jurisdiction == "us"
+    assert mcp[0].evidence == "github -> @modelcontextprotocol/server-github"
+    assert "token" not in mcp[0].evidence.lower()
+
+
+def _run_action_shell(path, report_format, output="", policy="", classification=""):
+    import subprocess
+    import textwrap
+
+    action = _project_doc("action.yml")
+    script = textwrap.dedent(action.split("      run: |\n", 1)[1])
+    values = {
+        "github.action_path": str(_PROJECT_ROOT),
+        "inputs.path": path,
+        "inputs.format": report_format,
+        "inputs.output": output,
+        "inputs.policy": policy,
+        "inputs.classification": classification,
+    }
+    for key, value in values.items():
+        script = script.replace("${{ " + key + " }}", value)
+    env = dict(os.environ)
+    env["PATH"] = str(_PROJECT_ROOT / ".venv" / "bin") + os.pathsep + env["PATH"]
+    return subprocess.run(["bash", "-c", script], cwd=_PROJECT_ROOT, env=env,
+                          capture_output=True, text=True)
+
+
+def test_action_sarif_output_matches_console_and_preserves_exit(tmp_path):
+    sample = "examples/gba-resident-app"
+    clean_out = tmp_path / "clean.sarif"
+    clean = _run_action_shell(sample, "sarif", output=str(clean_out))
+    assert clean.returncode == 0, clean.stderr
+    assert clean.stdout == clean_out.read_text(encoding="utf-8")
+    assert json.loads(clean.stdout)["version"] == "2.1.0"
+
+    failing_out = tmp_path / "failing.sarif"
+    failing = _run_action_shell(
+        sample, "sarif", output=str(failing_out),
+        policy="examples/gba-resident-app/residency-hk.json", classification="customer-pii")
+    assert failing.returncode == 1, failing.stderr
+    assert failing.stdout == failing_out.read_text(encoding="utf-8")
+    results = json.loads(failing.stdout)["runs"][0]["results"]
+    assert any(result["level"] == "error" for result in results)
+
+
+def test_action_without_output_keeps_console_report():
+    result = _run_action_shell("examples/gba-resident-app", "text")
+    assert result.returncode == 0, result.stderr
+    assert "AI data-flow & residency report" in result.stdout
+    assert "tee" not in result.stdout
+
+
+def test_sarif_pull_request_recipe_preserves_enforcement():
+    workflow = _project_doc("examples/ten-minute-demo/github-actions-sarif.yml")
+    for marker in ("on: [pull_request]", "contents: read", "security-events: write",
+                   "format: sarif", "output: borderlint.sarif", "if: always()",
+                   "github/codeql-action/upload-sarif@v3"):
+        assert marker in workflow
+    assert "continue-on-error" not in workflow
+    guide = _project_doc("examples/ten-minute-demo/README.md")
+    assert "pull requests from forks" in guide
+    assert "Do not hide the scan failure" in guide
+
+
+def _run_demo(output, profile="hkma", home="hk", python=None):
+    import subprocess
+    import sys
+
+    env = dict(os.environ)
+    env.update(PROFILE=profile, DEMO_HOME=home, PYTHON=python or sys.executable)
+    return subprocess.run(
+        ["examples/ten-minute-demo/run.sh", str(output)], cwd=_PROJECT_ROOT, env=env,
+        capture_output=True, text=True)
+
+
+@pytest.mark.parametrize("profile,home", [
+    ("hkma", "hk"), ("mas", "sg"), ("pcpd", "hk"), ("oaic", "au"),
+])
+def test_ten_minute_demo_end_to_end(tmp_path, profile, home):
+    out = tmp_path / profile
+    result = _run_demo(out, profile, home)
+    assert result.returncode == 0, result.stderr
+    assert "Demo complete" in result.stdout
+    expected = {"inventory.txt", "starter-policy.json", "policy-report.txt",
+                "report.sarif", "evidence.md", "report.html"}
+    assert expected == {path.name for path in out.iterdir()}
+
+    policy = json.loads((out / "starter-policy.json").read_text(encoding="utf-8"))
+    assert policy["home_location"] == home
+    assert policy["_profile"]["id"] == profile
+    inventory = (out / "inventory.txt").read_text(encoding="utf-8")
+    assert "mcp_server: github" in inventory
+    policy_report = (out / "policy-report.txt").read_text(encoding="utf-8")
+    assert "→" in policy_report and "Summary: 9 fail, 0 warn, 0 waived, 1 ok" in policy_report
+    sarif = json.loads((out / "report.sarif").read_text(encoding="utf-8"))
+    assert sarif["version"] == "2.1.0"
+    assert any(r["level"] == "error" for r in sarif["runs"][0]["results"])
+    evidence = (out / "evidence.md").read_text(encoding="utf-8")
+    assert "## Audit envelope" in evidence and "GBA Standard Contract" in evidence
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert "<!doctype html>" in html.lower() and "GitHub" in html
+
+
+def test_ten_minute_demo_does_not_hide_unexpected_errors(tmp_path):
+    fake_python = tmp_path / "fake-python"
+    fake_python.write_text("#!/bin/sh\nexit 2\n", encoding="utf-8")
+    fake_python.chmod(0o755)
+    result = _run_demo(tmp_path / "out", python=str(fake_python))
+    assert result.returncode == 2
+    assert "Demo complete" not in result.stdout
+
+
+def test_control_mapping_has_primary_sources_and_limits():
+    doc = " ".join(_project_doc("docs/control-mapping.md").split())
+    for source in ("HKMA", "MAS", "PCPD", "OAIC", "2026-12-16"):
+        assert source in doc
+    for control in ("AI flow inventory", "Residency policy", "Sovereignty and provenance review",
+                    "Remediation and justified waivers", "CI enforcement", "Provider data practices",
+                    "Audit evidence"):
+        assert control in doc
+    assert "does not show that an organisation or system complies" in doc
+    assert "does not inspect payloads, observe network traffic, prove that a transmission occurred" in doc
+
+
+def test_ten_minute_demo_rejects_unexpected_clean_enforcement(tmp_path):
+    import sys
+
+    fake_python = tmp_path / "fake-python"
+    fake_python.write_text(
+        "#!/bin/sh\n"
+        "for arg in \"$@\"; do\n"
+        "  if [ \"$arg\" = \"--policy\" ]; then exit 0; fi\n"
+        "done\n"
+        f"exec \"{sys.executable}\" \"$@\"\n",
+        encoding="utf-8")
+    fake_python.chmod(0o755)
+    out = tmp_path / "out"
+    result = _run_demo(out, python=str(fake_python))
+    assert (out / "inventory.txt").is_file()
+    assert (out / "starter-policy.json").is_file()
+    assert result.returncode == 1
+    assert "expected policy violation exit 1, got 0" in result.stderr
+    assert "Demo complete" not in result.stdout
+
+
+def test_sarif_recipe_uses_current_action_release():
+    metadata = _project_doc("pyproject.toml")
+    version = re.search(r'^version = "([^"]+)"', metadata, re.MULTILINE).group(1)
+    workflow = _project_doc("examples/ten-minute-demo/github-actions-sarif.yml")
+    assert f"uses: iolairus/borderlint@v{version}" in workflow
+    assert "output: borderlint.sarif" in workflow
+    action = _project_doc("action.yml")
+    assert re.search(r"^  output:\n", action, re.MULTILINE)
+    assert 'tee "${{ inputs.output }}"' in action

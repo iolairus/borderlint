@@ -1,0 +1,24 @@
+# Copy to .github/workflows/borderlint.yml and replace the policy and classification.
+name: AI data residency
+on: [pull_request]
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  borderlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check AI data flows
+        uses: iolairus/borderlint@v1.20.0
+        with:
+          path: .
+          policy: residency.json
+          classification: customer-pii
+          format: sarif
+          output: borderlint.sarif
+      - name: Publish pull-request annotations
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: borderlint.sarif
