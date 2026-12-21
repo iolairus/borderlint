@@ -4565,7 +4565,7 @@ def test_observability_existing_renderers_and_schemas_end_to_end(tmp_path, capsy
 
 
 def test_observability_kb_notes_and_drift_exemptions():
-    assert kb.updated == "2026-12-06" and kb.sovereignty_updated == "2026-12-06"
+    assert kb.updated == "2026-12-21" and kb.sovereignty_updated == "2026-12-21"
     lf = kb.by_id["langfuse"]
     assert "Postgres backups" in lf["note"] and "DPA" in lf["note"]
     assert "ClickHouse" in lf["sovereignty_override_note"]
@@ -4886,7 +4886,7 @@ def test_wave12_refreshed_data_practices_have_current_provider_citations():
 
 
 def test_wave12_kb_and_regulator_review_dates_and_defaults():
-    assert kb.provenance_updated == "2026-12-14"
+    assert kb.provenance_updated == "2026-12-21"
     with open("borderlint/data/data_practices.json", encoding="utf-8") as fh:
         assert json.load(fh)["updated"] == "2026-11-23"
     with open("borderlint/data/regulator_profiles.json", encoding="utf-8") as fh:
@@ -4929,7 +4929,7 @@ def test_wave13_provider_route_aliases():
     ) == ["newvendor"]
     ids = [p["id"] for p in provider_doc["providers"]]
     assert "huawei_maas" not in ids and "perplexity_orchestrator" not in ids
-    assert provider_doc["updated"] == "2026-12-06"
+    assert provider_doc["updated"] == "2026-12-21"
     note = kb.by_id["perplexity"]["note"]
     assert "multi-vendor Orchestrator" in note and "remain unknown" in note
 
@@ -5108,7 +5108,7 @@ def test_wave13_bytedance_volcengine_catalog_is_covered():
     models = [(f"volcengine/{model_id}", "volcengine")
               for model_id in _WAVE13_SEEDREAM_MODELS]
     assert kd.model_coverage_gap(models, kb) == []
-    assert kb.provenance_updated == "2026-12-14"
+    assert kb.provenance_updated == "2026-12-21"
     assert kb.default_provenance("volcengine") == "unknown"
 
 
@@ -5152,9 +5152,9 @@ def test_wave13_orchestrator_api_form_open_weight_models(model_id, org):
 def test_wave14_provider_entries_endpoints_sdks_and_dates():
     with open("borderlint/data/providers.json", encoding="utf-8") as fh:
         provider_doc = json.load(fh)
-    assert provider_doc["updated"] == "2026-12-06"
-    assert kb.sovereignty_updated == "2026-12-06"
-    assert len(provider_doc["providers"]) == 145
+    assert provider_doc["updated"] == "2026-12-21"
+    assert kb.sovereignty_updated == "2026-12-21"
+    assert len(provider_doc["providers"]) == 147
 
     expected = {
         "lyceum": ("inference", "eu", "eu"),
@@ -5283,7 +5283,7 @@ def test_wave14_jina_lineage_and_generic_near_misses():
     for model_id in ("jina-reranker-m0", "jina-reranker-v3", "jina-reranker-v3.5"):
         assert kb.match_model(model_id) == (model_id, "cn", "Alibaba (Jina AI post-train)")
     assert kb.default_provenance("jina_ai") == "eu"
-    assert kb.provenance_updated == "2026-12-14"
+    assert kb.provenance_updated == "2026-12-21"
 
     for model_id in ("whisper", "whispering-pines", "amazon.ergo", "timbre", "zoom-scribe"):
         assert kb.match_model(model_id) is None, model_id
@@ -5311,7 +5311,7 @@ def test_wave15_subq_savant_routes():
     assert kd.model_coverage_gap([(upstream, "opencode_go")], kb) == []
     for model_id in ("subq-savant-1.4", "subq-savant-2.0"):
         assert kb.match_model(model_id) == (model_id, "us", "Subquadratic")
-    assert kb.provenance_updated == "2026-12-14"
+    assert kb.provenance_updated == "2026-12-21"
 
 
 def test_wave15_boundaries_and_no_new_defaults_or_residue():
@@ -5327,7 +5327,7 @@ def test_wave15_boundaries_and_no_new_defaults_or_residue():
         assert pattern not in provenance["patterns"]
     for provider_id in ("perplexity", "opencode_go"):
         assert provider_id not in provenance["provider_defaults"]
-    assert len(kb.by_id) == 145
+    assert len(kb.by_id) == 147
 
     with open("scripts/kb_drift_aliases.json", encoding="utf-8") as fh:
         residue = json.load(fh)["residue"]
@@ -5335,6 +5335,116 @@ def test_wave15_boundaries_and_no_new_defaults_or_residue():
         "perplexity_orchestrator/amazon/ergo-1.0", "opencode_go/subq-savant-1.4-free",
     ):
         assert model_id not in residue
+
+
+# --- December 2026 drift resolution, wave 16 -----------------------------------
+
+
+def test_wave16_provider_endpoints_residency_sovereignty_and_counts():
+    with open("borderlint/data/providers.json", encoding="utf-8") as fh:
+        provider_doc = json.load(fh)
+    assert provider_doc["updated"] == "2026-12-21"
+    assert kb.sovereignty_updated == "2026-12-21"
+    assert len(provider_doc["providers"]) == len(kb.by_id) == 147
+
+    hosts = {
+        "claude.googleapis.com": "anthropic_google_cloud",
+        "api.articul8.ai": "bivia",
+    }
+    paths = {
+        "claude.googleapis.com": "/v1/projects/example/locations/global/workspaces/example/invoke/v1/messages",
+        "api.articul8.ai": "/bivia/decide",
+    }
+    src = "".join(f'HOST_{i} = "https://{host}{paths[host]}"\n' for i, host in enumerate(hosts))
+    hits = _resolve_sovereignty(_scan_py("wave16.py", src, kb), kb)
+    assert len(hits) == len(hosts)
+    for detection in hits:
+        assert detection.provider_id == hosts[detection.evidence]
+        assert detection.jurisdiction == "unknown"
+        assert detection.sovereignty == "us"
+
+
+def test_wave16_sdk_boundaries_and_drift_exemption():
+    assert [d.provider_id for d in _scan_py("wave16_sdk.py", "import bivia\n", kb)] == ["bivia"]
+    js = _scan_js("wave16_sdk.ts", 'import { Bivia } from "@articul8/bivia";\n', kb)
+    assert [d.provider_id for d in js] == ["bivia"]
+    assert [d.provider_id for d in _scan_py("wave16_anthropic.py", "import anthropic\n", kb)] == ["anthropic"]
+    assert kb.by_id["anthropic_google_cloud"]["sdks"] == []
+    assert kb.by_id["anthropic_google_cloud"]["npm"] == []
+    assert "claude.googleapis.com" not in kb.by_id["vertex_ai"]["endpoints"]
+    assert "aiplatform.googleapis.com" not in kb.by_id["anthropic_google_cloud"]["endpoints"]
+
+    kd = _drift()
+    with open("scripts/kb_drift_aliases.json", encoding="utf-8") as fh:
+        suppression = json.load(fh)
+    assert "2026-12-21" in suppression["sdk_exempt"]["bivia"]
+    assert kd.sdk_coverage_gaps(list(kb.by_id.values()), suppression) == []
+
+
+_WAVE16_MODEL_CASES = [
+    ("bivia/bivia", "bivia", "us", "Articul8 AI"),
+    ("bivia/dec-1", "bivia", "us", "Articul8 AI"),
+    ("dec-1", "bivia", "us", "Articul8 AI"),
+    ("dec-2", "bivia", "us", "Articul8 AI"),
+    ("pixverse/pixverse-v7", "replicate", "sg", "PixVerse (AIVORA PTE. LTD.)"),
+    ("replicate/pixverse/pixverse-v7", "replicate", "sg", "PixVerse (AIVORA PTE. LTD.)"),
+    ("replicate/pixverse/pixverse-v8", "replicate", "sg", "PixVerse (AIVORA PTE. LTD.)"),
+]
+
+
+@pytest.mark.parametrize("model_id,provider_id,bloc,org", _WAVE16_MODEL_CASES)
+def test_wave16_bivia_and_pixverse_model_forms(model_id, provider_id, bloc, org):
+    kd = _drift()
+    assert kd.model_coverage_gap([(model_id, provider_id)], kb) == []
+    match = kb.match_model(model_id)
+    assert match is not None and match[1:] == (bloc, org)
+
+
+@pytest.mark.parametrize("model_id", [
+    "bivia", "dec", "decision-1", "pixverse-v7", "pixverse/vision-1",
+    "replicate/other/pixverse-v7",
+])
+def test_wave16_model_near_misses_stay_unknown(model_id):
+    assert kb.match_model(model_id) is None
+
+
+def test_wave16_first_party_defaults_and_pattern_boundaries():
+    assert kb.default_provenance("anthropic_google_cloud") == "us"
+    assert kb.default_provenance("bivia") == "us"
+    assert kb.default_provenance("anthropic") == "us"
+    assert kb.default_provenance("vertex_ai") == "unknown"
+    assert kb.default_provenance("replicate") == "unknown"
+    assert kb.default_provenance("zoom_ai") == "unknown"
+    assert kb.provenance_updated == "2026-12-21"
+
+    with open("borderlint/data/provenance.json", encoding="utf-8") as fh:
+        provenance = json.load(fh)
+    for pattern in ("bivia", "pixverse-", "pixverse/pixverse-v"):
+        assert (pattern in provenance["patterns"]) == (pattern == "pixverse/pixverse-v")
+    assert "replicate" not in provenance["provider_defaults"]
+    assert "zoom_ai" not in provenance["provider_defaults"]
+
+
+def test_wave16_zoom_voice_agent_exact_residue_and_future_boundaries():
+    current = ["zoom_ai/voice-agent", "zoom_ai/voice-agent-byol"]
+    future = ["zoom_ai/voice-agent-pro", "zoom_ai/voice-agent-byol-v2"]
+    kd = _drift()
+    with open("scripts/kb_drift_aliases.json", encoding="utf-8") as fh:
+        residue = json.load(fh)["residue"]
+    with open("borderlint/data/provenance.json", encoding="utf-8") as fh:
+        patterns = json.load(fh)["patterns"]
+
+    assert kd.model_coverage_gap([(mid, "zoom_ai") for mid in current], kb) == current
+    actionable, classed = kd.split_residue(current, residue)
+    assert actionable == []
+    assert sum(count for _reason, count in classed) == len(current)
+    assert all("2026-12-21" in residue[mid] for mid in current)
+    assert all(kb.match_model(mid) is None for mid in current)
+
+    assert kd.model_coverage_gap([(mid, "zoom_ai") for mid in future], kb) == sorted(future)
+    assert kd.split_residue(future, residue)[0] == future
+    assert {key for key in residue if "voice-agent" in key} == set(current)
+    assert not any("voice-agent" in key or key == "zoom_ai/" for key in patterns)
 
 
 # --- Documentation scope and navigation ---------------------------------------

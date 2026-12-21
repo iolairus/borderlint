@@ -5,6 +5,7 @@
     "aisuite": "Python-only SDK",
     "alibaba_dashscope": "official SDKs are Python + Java only; .NET usage rides the OpenAI-compatible endpoint",
     "baseten": "Python/TS-only vendor, no official Java/.NET SDK",
+    "bivia": "official Python, npm, Go, and Rust SDKs are documented; no official Java/.NET SDK is documented (judged 2026-12-21)",
     "black_forest_labs": "API-first vendor; Python/JS clients only, no official Java/.NET SDK",
     "cerebras": "Python/TS-only vendor, no official Java/.NET SDK",
     "cohere": "no official .NET SDK (official SDKs: Python, TS, Java, Go)",
@@ -377,6 +378,8 @@
     "zoom_ai/auto": "Zoom Scribe automatic selection chooses a compatible recognition model per request; no single model lineage is fixed (structural; Zoom speech-configuration documentation; judged 2026-12-06)",
     "zoom_ai/add-on/diarization": "Zoom Scribe speaker-separation feature, not a separately disclosed model checkpoint (structural; Zoom speech-configuration documentation; judged 2026-12-06)",
     "zoom_ai/add-on/language_detection": "Zoom Scribe language-detection feature, not a separately disclosed model checkpoint (structural; Zoom speech-configuration documentation; judged 2026-12-06)",
-    "zoom_ai/add-on/text_polishing": "Zoom Scribe transcript-polishing output feature, not a separately disclosed model checkpoint (structural; Zoom Fast-mode documentation; judged 2026-12-06)"
+    "zoom_ai/add-on/text_polishing": "Zoom Scribe transcript-polishing output feature, not a separately disclosed model checkpoint (structural; Zoom Fast-mode documentation; judged 2026-12-06)",
+    "zoom_ai/voice-agent": "Zoom Voice Agent defaults to Gemma 4 but session configuration can select OpenAI or Anthropic models; the route has no fixed weights lineage (Zoom Voice Agent live-mode documentation; judged 2026-12-21)",
+    "zoom_ai/voice-agent-byol": "Zoom bring-your-own-model Voice Agent accepts caller-selected OpenAI or Anthropic models; the route has no fixed weights lineage (Zoom Voice Agent live-mode documentation; judged 2026-12-21)"
   }
 }
