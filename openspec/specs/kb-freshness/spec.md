@@ -6,18 +6,9 @@ freshness.
 ## Requirements
 ### Requirement: Scheduled coverage check
 
-The system SHALL provide a scheduled job that periodically produces a freshness report covering:
-upstream providers not yet in the bundled provider knowledge base and not suppressed by the curated
-alias/ignore list, upstream model identifiers not covered per the model provenance coverage check —
-split into actionable families and acknowledged structural residue —
-
-#### Scenario: Scheduled coverage check details
-
-- **WHEN** the detailed conditions for this requirement apply
-- **THEN** the following rules apply: bundled provider entries with missing or invalid sovereignty
-  blocs, and bundled knowledge bases whose last-reviewed date exceeds the review interval. Sections
-  with no items SHALL be omitted; when every section is empty, no review item SHALL be raised; when
-  a review item from a previous run is still open, it SHALL be updated rather than duplicated.
+A scheduled report SHALL cover unsuppressed new providers, actionable and residue model IDs,
+sovereignty gaps, and stale KBs. Empty sections SHALL be omitted; an empty report SHALL raise no
+item; an existing open review item SHALL be updated rather than duplicated.
 
 #### Scenario: A new upstream provider is surfaced
 - **WHEN** the scheduled check runs and the upstream list contains a provider absent from the bundled knowledge base and not suppressed by the alias/ignore list
@@ -102,22 +93,10 @@ documentation MUST stay consistent with the existing "Human-assigned jurisdictio
 
 ### Requirement: Model provenance coverage check
 
-The scheduled check SHALL compare upstream model identifiers against the bundled provenance map
-using the same resolution behaviour the scanner applies, counting an identifier as covered when the
-identifier or its remainder after a provider-qualifying prefix resolves.
-
-#### Scenario: Model provenance coverage check details
-
-- **WHEN** the detailed conditions for this requirement apply
-- **THEN** the following rules apply: An identifier whose upstream provider is marked out-of-scope
-  in the curated suppression list SHALL be excluded from the comparison; an identifier whose
-  upstream provider resolves — directly or through the alias list — to a bundled speech-category
-  provider with a first-party provenance default SHALL count as covered. Identifiers of inference
-  providers SHALL keep surfacing when unresolved — as actionable families, or as acknowledged
-  residue counts when a residue entry classifies them. Uncovered identifiers not acknowledged as
-  residue SHALL be reported aggregated by model family, each family carrying a model count and one
-  example identifier. The report section SHALL be bounded in length and SHALL disclose how many
-  families were omitted when the bound is exceeded.
+The check SHALL use scanner-equivalent suffix resolution, exclude ignored providers, and cover
+speech providers with first-party defaults. Unresolved inference IDs SHALL remain actionable or
+acknowledged residue. Actionable IDs SHALL aggregate by family with a count and example; the bounded
+report SHALL disclose omitted family counts.
 
 #### Scenario: A provider-qualified identifier counts as covered
 - **WHEN** an upstream model identifier carries a provider-qualifying prefix and its remainder resolves via the provenance map
@@ -161,17 +140,9 @@ or outside the sovereignty bloc vocabulary, identifying the provider and the off
 
 ### Requirement: SDK coverage check
 
-The scheduled check SHALL report every bundled provider entry that carries at least one package key
-(`sdks` or `npm`) but lacks a `jvm` or `dotnet` key, unless the provider is recorded in the curated
-suppression list as SDK-exempt with a stated reason.
-
-#### Scenario: SDK coverage check details
-
-- **WHEN** the detailed conditions for this requirement apply
-- **THEN** the following rules apply: The check SHALL identify the provider and the missing keys,
-  SHALL NOT assign or suggest package names, and SHALL fail loudly on an exemption without a reason
-  or naming a provider absent from the bundled knowledge base. The exemption list SHALL be consumed
-  only by the check, never by the scanner.
+The check SHALL name bundled providers with Python/npm keys but missing JVM/.NET keys, except
+reasoned exemptions. It SHALL NOT suggest packages and SHALL reject reasonless or unknown-provider
+exemptions. Only the check, never the scanner, SHALL consume exemptions.
 
 #### Scenario: A provider with SDK-key gaps is surfaced
 - **WHEN** the scheduled check runs and a bundled provider carries an `npm` or `sdks` key but no `jvm` or `dotnet` key and is not SDK-exempt
@@ -211,18 +182,9 @@ older than the review interval, naming the knowledge base, its last-reviewed dat
 
 ### Requirement: Upstream provider aliases and out-of-scope names are suppressed
 
-The scheduled check SHALL exclude from the new-provider section any upstream name that is either
-mapped as an alias of a covered provider or marked out-of-scope with a stated reason, via a curated
-suppression list consumed only by the check — never by the scanner; the model provenance coverage
-check SHALL consume the same list for its provider-context rules and its acknowledged-residue
-classification.
-
-#### Scenario: Upstream provider aliases and out-of-scope names are suppressed details
-
-- **WHEN** the detailed conditions for this requirement apply
-- **THEN** the following rules apply: An alias whose target provider id is absent from the bundled
-  knowledge base SHALL fail the check loudly; an out-of-scope entry without a reason SHALL fail the
-  check loudly. Names that are neither aliased nor ignored SHALL continue to surface.
+A check-only suppression list SHALL exclude aliased or reasoned out-of-scope provider names and
+supply model-check context and residue classification. Unknown alias targets and reasonless ignores
+SHALL fail loudly; other names SHALL remain visible. The scanner SHALL NOT consume this list.
 
 #### Scenario: A route alias of a covered provider is suppressed
 - **WHEN** the upstream list contains a name mapped as an alias of a provider present in the bundled knowledge base
@@ -250,18 +212,9 @@ classification.
 
 ### Requirement: Acknowledged structural residue is separated from actionable items
 
-The scheduled check SHALL classify uncovered model identifiers that match a curated residue list —
-exact identifiers or id-prefixes, each carrying a stated reason — as acknowledged structural
-residue, rendered in a separate collapsed report section as per-class counts with the reason, never
-among the actionable families and never as raw id lists.
-
-#### Scenario: Acknowledged structural residue is separated from actionable items details
-
-- **WHEN** the detailed conditions for this requirement apply
-- **THEN** the following rules apply: Classification SHALL apply only to identifiers the coverage
-  check already failed to resolve, so a residue entry can never affect coverage. A residue entry
-  without a reason SHALL fail the check loudly. Uncovered identifiers matching no residue entry
-  SHALL remain in the actionable family section.
+Reasoned exact or prefix residue entries SHALL classify only already-unresolved IDs into collapsed
+per-reason counts, never actionable families or raw ID lists. Reasonless entries SHALL fail loudly.
+Residue SHALL NOT affect coverage, and unmatched IDs SHALL remain actionable.
 
 #### Scenario: A pricing-bucket id is acknowledged, not actionable
 - **WHEN** an uncovered identifier matches a residue prefix with a stated reason

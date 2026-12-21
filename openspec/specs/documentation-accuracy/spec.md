@@ -19,20 +19,10 @@ plain-language explanations and remediation hints (`--explain`) SHALL be listed 
 
 ### Requirement: Product documentation describes current capabilities
 
-README and other current product documentation SHALL provide accurate commands and feature claims
-for the shipped detection languages, flow categories, policy dimensions, output formats, and CI
-integrations. Documentation MUST NOT present an unsupported command or omit a limitation whose
-absence would materially mislead a user. Documentation SHALL distinguish residency-policy coverage
-from legal-context coverage.
-
-#### Scenario: Product documentation describes current capabilities details
-
-- **WHEN** the detailed conditions for this requirement apply
-- **THEN** the following rules apply: It SHALL state that any well-formed country code can be
-  declared as a home location and used in residency allow-lists. It SHALL list the home locations
-  with curated legal context and SHALL state that other well-formed home locations add no derived
-  legal context. It MUST NOT describe residency policies as limited to Hong Kong, the GBA, APAC, or
-  EMEA.
+Current documentation SHALL accurately describe shipped commands, detection, policy, output, and CI
+capabilities and material limits. It SHALL distinguish worldwide residency inputs from curated legal
+context, list curated home locations, and state that other well-formed locations add no derived
+context. It MUST NOT restrict policies to Hong Kong, the GBA, APAC, or EMEA.
 
 #### Scenario: User follows a documented command
 - **GIVEN** a command is presented as supported by the current release
@@ -71,18 +61,11 @@ the specified pre-addition scan, SBOM-diff backstop, and justified-waiver guidan
 
 ### Requirement: Documentation uses direct, reader-focused language
 
-Current user, contributor, and integration documentation SHALL use active verbs when the actor is
-known and imperative verbs for instructions. Narrative prose MUST NOT use “gate” as a verb,
-“surface” as a verb, “seat” for a configured home location, “scaffold” as a verb, “eval-set” for the
-policy, or “orthogonal axes” for the three checks.
-
-#### Scenario: Documentation uses direct, reader-focused language details
-
-- **WHEN** the detailed conditions for this requirement apply
-- **THEN** the following rules apply: It SHALL use the corresponding direct terms: “fail” or
-  “block,” “show,” “report,” or “link to,” “home location,” “create” or “generate,” “policy,” and
-  “separate checks.” Exact commands, policy fields, output values, and necessary technical or legal
-  terms MUST remain unchanged.
+Documentation SHALL use active verbs when the actor is known and imperatives for instructions.
+Narrative “gate”/“surface” verbs, “seat” for home location, “scaffold” as a verb, “eval-set” for
+policy, and “orthogonal axes” for the three checks SHALL become “fail”/“block,”
+“show”/“report”/“link to,” “home location,” “create”/“generate,” “policy,” and “separate checks.”
+Commands, fields, outputs, and necessary technical or legal terms MUST remain exact.
 
 #### Scenario: Reader learns how policy enforcement works
 
@@ -105,20 +88,10 @@ policy, or “orthogonal axes” for the three checks.
 
 ### Requirement: Documentation is structured around reader tasks
 
-The README SHALL place its quick start before detailed capability and reference sections. The quick
-start SHALL show, in order, installation, an inventory scan, policy creation, and a policy-
-enforcement scan, and SHALL explain the resulting CI behavior. Ordered installation and contribution
-procedures SHALL use numbered steps with imperative verbs.
-
-#### Scenario: Documentation is structured around reader tasks details
-
-- **WHEN** the detailed conditions for this requirement apply
-- **THEN** the following rules apply: Each current document SHALL explain residency, sovereignty,
-  provenance, software bill of materials (SBOM), and Model Context Protocol (MCP) at its first use
-  of those concepts, or link directly to that explanation in the same document. The README SHALL
-  contain no more than 180 lines and SHALL act as an entry point to detailed user, capability, and
-  contributor documentation. Detailed reference material removed from the README SHALL remain
-  available through direct links to the relevant destination section.
+The README quick start SHALL precede reference material and show installation, inventory, policy
+creation, enforcement, and CI behavior in order. Procedures SHALL use numbered imperative steps.
+Each document SHALL explain or link residency, sovereignty, provenance, SBOM, and MCP at first use.
+The README SHALL stay within 180 lines and link relocated detail.
 
 #### Scenario: New user follows the README
 - **WHEN** a reviewer inspects the README quick start

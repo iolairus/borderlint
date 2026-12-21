@@ -20,18 +20,9 @@ state the KB's last-reviewed dates and link back to the repository.
 
 ### Requirement: Provider page content
 
-Each provider page SHALL state the provider's name, its category when the KB records one, its
-residency jurisdiction(s) — including an explicit note when residency is region-dependent or unknown
-—
-
-#### Scenario: Provider page content details
-
-- **WHEN** the detailed conditions for this requirement apply
-- **THEN** the following rules apply: its sovereignty bloc (including region-level overrides for
-  ring-fenced subsidiaries), its known endpoint hosts and all recorded package names per language
-  (Python `sdks`, npm, JVM `jvm`, .NET `dotnet`), labeled by language, the data-protection regime
-  names applicable to its jurisdictions, and the applicable cross-border arrangement references
-  rendered as hyperlinks.
+Each provider page SHALL show its name, category, residency and region caveats, sovereignty and
+overrides, endpoints, Python `sdks`, npm, JVM `jvm`, .NET `dotnet`, applicable regime names, and
+hyperlinked arrangement references. Unknown or region-dependent residency SHALL be explicit.
 
 #### Scenario: A mapped provider renders all governance facts
 - **WHEN** the page for a provider with a resolved jurisdiction and sovereignty bloc is generated

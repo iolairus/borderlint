@@ -6,17 +6,10 @@ outputs.
 ## Requirements
 ### Requirement: Runnable ten-minute demonstration
 
-The project SHALL provide a one-command demonstration that invokes the real borderlint CLI against a
-bundled synthetic application and writes results to a caller-selected output directory. The
-demonstration SHALL cover an inventory scan, profile-seeded policy creation, policy enforcement, and
-remediation output without requiring runtime network access after installation.
-
-#### Scenario: Runnable ten-minute demonstration details
-
-- **WHEN** the detailed conditions for this requirement apply
-- **THEN** the following rules apply: The demonstration runner SHALL return zero only when all
-  expected commands and outputs succeed. It SHALL treat exit 1 as expected only for the documented
-  policy-violation scans and MUST NOT suppress unexpected command failures.
+A one-command, offline-after-install demo SHALL run the real CLI on a synthetic app into a
+caller-selected directory, covering inventory, profile-seeded policy creation, enforcement, and
+remediation. It SHALL return zero only when expected steps succeed, accept exit 1 only for
+documented violations, and propagate unexpected failures.
 
 #### Scenario: User runs the complete demo
 - **GIVEN** borderlint and its bundled examples are available

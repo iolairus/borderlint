@@ -105,11 +105,12 @@ Sources checked:
   acknowledged residue IDs and 121 standing data-practice gaps remain.
 
 - **D6 — Clean strict spec warnings editorially.** Replace generated Purpose placeholders with a
-  concise description of each capability. Move explanatory detail from over-long requirement texts
-  into scenarios under the same requirement, preserving every normative rule and existing scenario.
-  Do not change product
-  behavior or use the cleanup to rewrite unrelated requirements. Strict validation of all 20 current
-  specs must pass alongside strict validation of this change.
+  concise description of each capability. Shorten over-long requirements at complete sentence or
+  clause boundaries, keeping every rule self-contained and preserving every normative rule and
+  existing scenario. Use concrete behavioral scenarios for moved detail; generic detail placeholders
+  are forbidden. Reflow must never split an inline-code literal. Do not change product behavior or
+  use the cleanup to rewrite unrelated requirements. Strict validation of all 20 current specs must
+  pass alongside strict validation of this change.
 
 ## Risks / Trade-offs
 

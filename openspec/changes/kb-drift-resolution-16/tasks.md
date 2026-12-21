@@ -13,6 +13,6 @@
 ## 3. Verify the complete reconciliation
 
 - [x] 3.1 Update both README provider counts from 145 to 147 and verify the documentation/count regression checks pass (design D5)
-- [x] 3.2 Clean every placeholder Purpose and over-long requirement warning in the current specs without changing specified behavior; confirm strict all-spec validation passes (design D6)
+- [x] 3.2 Clean every placeholder Purpose and over-long requirement warning in the current specs without changing specified behavior, splitting inline-code literals, or adding generic scenarios; confirm strict all-spec validation and spec review pass (design D6)
 - [x] 3.3 Run JSON/load checks, focused and full pytest suites, strict change and all-spec validation, `git diff --check`, and real CLI scans for both new endpoints and all reviewed model forms; confirm all pass and no unrelated files change (design D5, D6)
 - [x] 3.4 Run the live drift check and confirm zero actionable providers, model families, sovereignty gaps, stale KBs, SDK gaps, and stale data-practice entries, with exactly 841 acknowledged residue IDs and 121 standing data-practice gaps (design D5)
