@@ -9,12 +9,16 @@ origin and never adjudicates export-control applicability.
 ## Requirements
 ### Requirement: Provenance bloc vocabulary
 
-The system SHALL express model provenance using the blocs `us`, `eu`, `cn`, `uk`, `ru`, `in`,
-`il`, `ca`, `jp`, `kr`, `sg`, `au`, `ae`, `ch`, and `unknown` — the sovereignty vocabulary without
+The system SHALL express model provenance using the blocs `us`, `eu`, `cn`, `uk`, `ru`, `in`, `il`,
+`ca`, `jp`, `kr`, `sg`, `au`, `ae`, `ch`, and `unknown` — the sovereignty vocabulary without
 `local`, because model weights always have a developer, and without `vn`, which is not currently a
 provenance bloc. The `unknown` bloc represents a provenance that cannot be statically determined.
-The system SHALL NOT emit any provenance value outside this vocabulary, and SHALL reject a
-user-supplied provenance mapping that uses a token outside it.
+
+#### Scenario: Provenance bloc vocabulary details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: The system SHALL NOT emit any provenance value outside this
+  vocabulary, and SHALL reject a user-supplied provenance mapping that uses a token outside it.
 
 #### Scenario: Invalid provenance token in a user mapping is rejected
 - **WHEN** a user-supplied knowledge base maps a model pattern to the bloc `overseas`
@@ -41,12 +45,18 @@ user-supplied provenance mapping that uses a token outside it.
 - **THEN** its provenance resolves to `ch`
 
 ### Requirement: Bundled model provenance map
+
 The system SHALL bundle a model provenance map that resolves model references to a developer
-organisation and its provenance bloc, keyed by anchored model-identifier patterns covering:
-managed-platform model identifiers, bare API model names, aggregator-qualified identifiers, and
-model-hub repository identifiers. The map SHALL carry a last-reviewed date as an ISO-8601
-(`YYYY-MM-DD`) value and an advisory note stating that it surfaces weight origin and never
-adjudicates export-control applicability. Longest matching pattern SHALL win.
+organisation and its provenance bloc, keyed by anchored model-identifier patterns covering: managed-
+platform model identifiers, bare API model names, aggregator-qualified identifiers, and model-hub
+repository identifiers.
+
+#### Scenario: Bundled model provenance map details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: The map SHALL carry a last-reviewed date as an ISO-8601
+  (`YYYY-MM-DD`) value and an advisory note stating that it surfaces weight origin and never
+  adjudicates export-control applicability. Longest matching pattern SHALL win.
 
 #### Scenario: A managed-platform model identifier resolves
 - **WHEN** a flow carries the model reference `deepseek.r1-v1:0` on a managed platform
@@ -89,26 +99,30 @@ are `unknown`.
 - **THEN** its provenance resolves to `cn` while residency and sovereignty remain `unknown`
 
 ### Requirement: Local model identifiers resolve provenance
-The system SHALL resolve provenance for the identifier forms used by local LLM tooling:
-(1) a redistributor-qualified identifier — a quantizer or community-conversion org (GGUF/MLX
-hubs) followed by a model name — SHALL resolve by disregarding the redistributor org and
-matching the remaining model name against the family prefixes, because the redistributor carries
-no provenance; (2) a model-file reference ending in a model-file
-extension (`.gguf`, `.onnx`, `.safetensors`) SHALL match by its file basename, ignoring
-directory components; (3) bare local-runtime model names (e.g. Ollama tags) SHALL be
-covered by the family prefixes; (4) a leading namespace segment that carries no provenance of its
-own SHALL likewise be disregarded, namely a **host-like** segment (one containing a dot — a registry
-or mirror host) and a curated local-runtime launcher name (`ollama/`, `vllm/`, `lmstudio/`), because
-such a segment names where the weights were pulled from, not who developed them. Candidate forms SHALL
-be tried most-qualified first, so an identifier that already resolves continues to resolve unchanged.
-Once at least one host-like segment has been disregarded the reference is demonstrably an image or
-registry path, and the final segment alone SHALL also be tried. An arbitrary leading segment that is
-neither host-like nor a curated launcher name SHALL NOT be disregarded. Tool-name prefixes that merely
-resemble a model family SHALL NOT match.
 
-Two consequences of that fallback are accepted and recorded in the change's design (Risks, R1/R2) rather
-than hidden: an internal reference whose final segment merely *begins* with a family prefix acquires that
-family's provenance, and a URL that carries its scheme resolves nothing at all.
+The system SHALL resolve provenance for the identifier forms used by local LLM tooling: (1) a
+redistributor-qualified identifier — a quantizer or community-conversion org (GGUF/MLX hubs)
+followed by a model name — SHALL resolve by disregarding the redistributor org and matching the
+remaining model name against the family prefixes, because the redistributor carries no provenance;
+
+#### Scenario: Local model identifiers resolve provenance details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: (2) a model-file reference ending in a model-file extension
+  (`.gguf`, `.onnx`, `.safetensors`) SHALL match by its file basename, ignoring directory
+  components; (3) bare local-runtime model names (e.g. Ollama tags) SHALL be covered by the family
+  prefixes; (4) a leading namespace segment that carries no provenance of its own SHALL likewise be
+  disregarded, namely a **host-like** segment (one containing a dot — a registry or mirror host) and
+  a curated local-runtime launcher name (`ollama/`, `vllm/`, `lmstudio/`), because such a segment
+  names where the weights were pulled from, not who developed them. Candidate forms SHALL be tried
+  most-qualified first, so an identifier that already resolves continues to resolve unchanged. Once
+  at least one host-like segment has been disregarded the reference is demonstrably an image or
+  registry path, and the final segment alone SHALL also be tried. An arbitrary leading segment that
+  is neither host-like nor a curated launcher name SHALL NOT be disregarded. Tool-name prefixes that
+  merely resemble a model family SHALL NOT match. Two consequences of that fallback are accepted and
+  recorded in the change's design (Risks, R1/R2) rather than hidden: an internal reference whose
+  final segment merely *begins* with a family prefix acquires that family's provenance, and a URL
+  that carries its scheme resolves nothing at all.
 
 #### Scenario: An MLX community identifier resolves by its model name
 - **WHEN** a flow carries the model reference `mlx-community/Qwen2.5-7B-Instruct-4bit`
@@ -237,13 +251,19 @@ developer organisation, Xiaomi (bloc `cn`), keeping the full literal as evidence
 - **THEN** both resolve to provenance bloc `cn`
 
 ### Requirement: Seed, MAI, Laguna, Mellum, and Macaron model families resolve provenance
-The bundled provenance map SHALL resolve model identifiers of the twelve families surfaced by
-the 2026-09-07 freshness run — ByteDance Seed, Baidu CoBuddy, and StepFun Step (bloc `cn`);
-Microsoft MAI, Google nano-banana, Microsoft Research multilingual-e5, Thinking Machines Lab
-Inkling, poolside Laguna, PrismML Ternary-Bonsai, and BigScience mt0 (bloc `us`); JetBrains
-Mellum (bloc `eu`); MindAI Macaron (bloc `sg`) — to their developer organisations' blocs,
-keeping the full literal as evidence. Pattern stems MUST be specific enough that identifiers
-outside these families do not resolve through them.
+
+The bundled provenance map SHALL resolve model identifiers of the twelve families surfaced by the
+2026-09-07 freshness run — ByteDance Seed, Baidu CoBuddy, and StepFun Step (bloc `cn`); Microsoft
+MAI, Google nano-banana, Microsoft Research multilingual-e5, Thinking Machines Lab Inkling, poolside
+Laguna, PrismML Ternary-Bonsai, and BigScience mt0 (bloc `us`); JetBrains Mellum (bloc `eu`); MindAI
+Macaron (bloc `sg`) —
+
+#### Scenario: Seed, MAI, Laguna, Mellum, and Macaron model families resolve provenance details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: to their developer organisations' blocs, keeping the full
+  literal as evidence. Pattern stems MUST be specific enough that identifiers outside these families
+  do not resolve through them.
 
 #### Scenario: Chinese-bloc family resolves
 - **WHEN** a model reference `deepinfra/ByteDance/Seed-1.8` is detected
@@ -264,15 +284,21 @@ outside these families do not resolve through them.
 - **THEN** it does not resolve through the new patterns and keeps provenance `unknown`
 
 ### Requirement: LongCat, Nex, Agnes, Jev, and companion model families resolve provenance
-The bundled provenance map SHALL resolve the model families surfaced by the 2026-09-21
-freshness run to their developer organisations' blocs, keeping the full literal as evidence:
-Nex AGI, Dots Studio (Xiaohongshu), Meituan LongCat, Tencent Hunyuan hy3/hy4, ByteDance's
-bytedance-seed publisher org, Anthracite magnum, and AionLabs aion (bloc `cn`); TypeSafe jev, Relace, Inference.net schematron,
-Perceptron, Arcee trinity, Writer palmyra, Perplexity sonar, Reka, the azure_ai whisper
-form, Sao10K l3-series, and aion-rp (bloc `us`); Black Forest Labs flux and TheDrummer's
-cydonia/skyfall/unslopnemo (bloc `eu`); Agnes AI (bloc `sg`). Fine-tuned families SHALL
-carry the bloc of their base family's developer. Pattern stems MUST be specific enough that
-identifiers outside these families do not resolve through them.
+
+The bundled provenance map SHALL resolve the model families surfaced by the 2026-09-21 freshness run
+to their developer organisations' blocs, keeping the full literal as evidence: Nex AGI, Dots Studio
+(Xiaohongshu), Meituan LongCat, Tencent Hunyuan hy3/hy4, ByteDance's bytedance-seed publisher org,
+Anthracite magnum, and AionLabs aion (bloc `cn`);
+
+#### Scenario: LongCat, Nex, Agnes, Jev, and companion model families resolve provenance details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: TypeSafe jev, Relace, Inference.net schematron, Perceptron,
+  Arcee trinity, Writer palmyra, Perplexity sonar, Reka, the azure_ai whisper form, Sao10K
+  l3-series, and aion-rp (bloc `us`); Black Forest Labs flux and TheDrummer's
+  cydonia/skyfall/unslopnemo (bloc `eu`); Agnes AI (bloc `sg`). Fine-tuned families SHALL carry the
+  bloc of their base family's developer. Pattern stems MUST be specific enough that identifiers
+  outside these families do not resolve through them.
 
 #### Scenario: Aggregator rebadges resolve through the passthrough to the underlying developer
 - **WHEN** model references `aihubmix/coding-glm-5.3` and `aihubmix/coding-kimi-k3` are
@@ -302,20 +328,25 @@ identifiers outside these families do not resolve through them.
 - **THEN** they do not resolve through the new patterns and keep provenance `unknown`
 
 ### Requirement: MAI, Ember, Aya Expanse, and companion model families resolve provenance
-The bundled provenance map SHALL resolve the model families surfaced by the 2026-09-30
-freshness run to their developer organisations' blocs, keeping the full literal as evidence:
-Microsoft AI mai-cyber and mai-image, OpenAI fw-gpt-oss (Fireworks-on-Foundry
-redistribution), and Google deep-research and virtual-try-on (bloc `us`); Cohere c4ai
-(bloc `ca`); Zhipu's zai-org Hugging Face org and Fireworks Research's ember — a post-train
-of Moonshot AI's Kimi K3 that inherits the base family's bloc (bloc `cn`); and Apodex's
-apodex family, folded in as follow-on drift (bloc `us`). Together AI's Tev1-4B-experimental
-SHALL resolve to bloc `cn`, organisation naming Alibaba's Qwen3.5-4B base and Together AI's
-supervised fine-tune, through only the exact owner/version forms enumerated in design D2.
-The former broad `together/` and `together_ai/together/` US patterns SHALL be removed rather
-than left to misclassify present or future Qwen-derived models. The `prism/` and `sail/`
-host route prefixes SHALL pass through so the platforms' third-party catalogs resolve via
-the underlying publisher's patterns. Pattern stems MUST be specific enough that identifiers
-outside these families do not resolve through them.
+
+The bundled provenance map SHALL resolve the model families surfaced by the 2026-09-30 freshness run
+to their developer organisations' blocs, keeping the full literal as evidence: Microsoft AI mai-
+cyber and mai-image, OpenAI fw-gpt-oss (Fireworks-on-Foundry redistribution), and Google deep-
+research and virtual-try-on (bloc `us`); Cohere c4ai (bloc `ca`); Zhipu's zai-org Hugging Face org
+and Fireworks Research's ember —
+
+#### Scenario: MAI, Ember, Aya Expanse, and companion model families resolve provenance details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: a post-train of Moonshot AI's Kimi K3 that inherits the base
+  family's bloc (bloc `cn`); and Apodex's apodex family, folded in as follow-on drift (bloc `us`).
+  Together AI's Tev1-4B-experimental SHALL resolve to bloc `cn`, organisation naming Alibaba's
+  Qwen3.5-4B base and Together AI's supervised fine-tune, through only the exact owner/version forms
+  enumerated in design D2. The former broad `together/` and `together_ai/together/` US patterns
+  SHALL be removed rather than left to misclassify present or future Qwen-derived models. The
+  `prism/` and `sail/` host route prefixes SHALL pass through so the platforms' third-party catalogs
+  resolve via the underlying publisher's patterns. Pattern stems MUST be specific enough that
+  identifiers outside these families do not resolve through them.
 
 #### Scenario: Host-platform catalogs resolve through the passthrough
 - **WHEN** model references `prism/deepseek-v4-flash` and `sail/zai-org/GLM-5.3` are detected
@@ -347,16 +378,21 @@ outside these families do not resolve through them.
   future model does not inherit Together AI/us
 
 ### Requirement: Nimble, Laya, Strands Decider, and Clef model families resolve provenance
-The bundled provenance map SHALL resolve the model families surfaced by the 2026-10-05
-freshness run to their base families' blocs, keeping the full literal as evidence: Bespoke
-Nimble (LoRA on Qwen3.5-9B) and Strands Decider (LoRA + pointer head on Qwen3.5-2B,
-AWS-published) inherit Alibaba's bloc (bloc `cn`); the three Laya checkpoints inherit their
-encoder bases' bloc — ModernBERT-large (Answer.AI/LightOn, assigned via the Answer.AI-led
-release) for english and typed-decisions, JHU mmBERT for multilingual — and Cloudflare's
-clef line resolves as Cloudflare's own (bloc `us`). Because the name collides with the
-existing Nimbleway provider, a bare `nimble` stem SHALL NOT exist: Bespoke's model resolves
-only via qualified forms. Pattern stems MUST be specific enough that identifiers outside
-these families do not resolve through them.
+
+The bundled provenance map SHALL resolve the model families surfaced by the 2026-10-05 freshness run
+to their base families' blocs, keeping the full literal as evidence: Bespoke Nimble (LoRA on
+Qwen3.5-9B) and Strands Decider (LoRA + pointer head on Qwen3.5-2B, AWS-published) inherit Alibaba's
+bloc (bloc `cn`); the three Laya checkpoints inherit their encoder bases' bloc —
+
+#### Scenario: Nimble, Laya, Strands Decider, and Clef model families resolve provenance details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: ModernBERT-large (Answer.AI/LightOn, assigned via the
+  Answer.AI-led release) for english and typed-decisions, JHU mmBERT for multilingual — and
+  Cloudflare's clef line resolves as Cloudflare's own (bloc `us`). Because the name collides with
+  the existing Nimbleway provider, a bare `nimble` stem SHALL NOT exist: Bespoke's model resolves
+  only via qualified forms. Pattern stems MUST be specific enough that identifiers outside these
+  families do not resolve through them.
 
 #### Scenario: Qwen adapters inherit Alibaba's bloc
 - **WHEN** model references `bespokelabs/Bespoke-Nimble-9B` and
@@ -389,15 +425,20 @@ these families do not resolve through them.
   provenance `unknown`
 
 ### Requirement: Bedrock India-region prefix and azure/whisper form resolve provenance
-The bundled provenance map SHALL treat the Bedrock cross-region inference-profile prefix
-`in.` (India) as a passthrough org: the prefix carries no provenance, so it is stripped and
-the remainder matched against the family patterns, exactly as the existing `us.`, `eu.`,
-`apac.`, `au.`, `jp.`, `global.`, and `us-gov.` region prefixes are. The map SHALL also
-resolve the qualified `azure/whisper` form — the same OpenAI model already covered as
-`azure_ai/whisper`, now carried by litellm under the `azure` provider namespace — to OpenAI
-(bloc `us`). A bare `whisper` stem SHALL NOT exist: the name collides with unrelated
-identifiers (for example `whispering-pines`), so the model resolves only via qualified
-forms.
+
+The bundled provenance map SHALL treat the Bedrock cross-region inference-profile prefix `in.`
+(India) as a passthrough org: the prefix carries no provenance, so it is stripped and the remainder
+matched against the family patterns, exactly as the existing `us.`, `eu.`, `apac.`, `au.`, `jp.`,
+`global.`, and `us-gov.` region prefixes are.
+
+#### Scenario: Bedrock India-region prefix and azure/whisper form resolve provenance details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: The map SHALL also resolve the qualified `azure/whisper` form
+  — the same OpenAI model already covered as `azure_ai/whisper`, now carried by litellm under the
+  `azure` provider namespace — to OpenAI (bloc `us`). A bare `whisper` stem SHALL NOT exist: the
+  name collides with unrelated identifiers (for example `whispering-pines`), so the model resolves
+  only via qualified forms.
 
 #### Scenario: India-region inference profile resolves through the passthrough
 - **WHEN** a model reference `in.moonshotai.kimi-k3` is detected
@@ -417,26 +458,28 @@ forms.
   both keep provenance `unknown`
 
 ### Requirement: MAI-Code, ScaleDown, Copilot Chat, and Microsoft Decision families resolve provenance
-The bundled provenance map SHALL resolve the following drift-run families, all patterns
-matched case-insensitively, anchored, longest-first per the existing matching rules:
 
-- `mai-code` and the qualified `github_copilot/mai-code` → bloc `us`, organisation
-  Microsoft AI (the MAI-Code in-house coding-model family, per the official
-  `microsoft/MAI-Code` repository), mirroring the existing `mai-*` bare/qualified
-  convention.
-- `scaledown/` as an org-namespace prefix → bloc `us`, organisation ScaleDown, covering
-  every endpoint name behind it (`classify`, `compress`, `decisions`, `extract`,
-  `summarize`): ScaleDown serves its own task-specific small language models. NO bare
-  `classify`, `compress`, `decisions`, `extract`, or `summarize` stem SHALL exist — each
-  is a generic English word that would over-match unrelated identifiers. The map's tier-2
-  provider defaults SHALL map `scaledown` → `us` (a first-party-only provider).
-- The qualified `microsoft_365_copilot/chat` form → bloc `us`, organisation Microsoft.
-  NO bare `chat` stem SHALL exist. The provider SHALL carry NO tier-2 default: Microsoft
-  routes Copilot across model vendors, so unbound flows remain `unknown`.
-- `microsoft-decision` and the qualified `azure_ai/microsoft-decision` → bloc `cn`,
-  organisation naming base and tuner (`Alibaba (Microsoft Decision-1 post-training)`):
-  Microsoft-Decision-1 is Microsoft-published but documented by Microsoft as post-trained
-  on Qwen3.5-9B, so the fine-tunes-inherit-base rule assigns Alibaba's bloc (the Bespoke
+The bundled provenance map SHALL resolve the following drift-run families, all patterns matched
+case-insensitively, anchored, longest-first per the existing matching rules: - `mai-code` and the
+qualified `github_copilot/mai-code` → bloc `us`, organisation Microsoft AI (the MAI-Code in-house
+coding-model family, per the official `microsoft/MAI-Code` repository), mirroring the existing
+`mai-*` bare/qualified convention.
+
+#### Scenario: MAI-Code, ScaleDown, Copilot Chat, and Microsoft Decision families resolve provenance details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: - `scaledown/` as an org-namespace prefix → bloc `us`,
+  organisation ScaleDown, covering every endpoint name behind it (`classify`, `compress`,
+  `decisions`, `extract`, `summarize`): ScaleDown serves its own task-specific small language
+  models. NO bare `classify`, `compress`, `decisions`, `extract`, or `summarize` stem SHALL exist —
+  each is a generic English word that would over-match unrelated identifiers. The map's tier-2
+  provider defaults SHALL map `scaledown` → `us` (a first-party-only provider). - The qualified
+  `microsoft_365_copilot/chat` form → bloc `us`, organisation Microsoft. NO bare `chat` stem SHALL
+  exist. The provider SHALL carry NO tier-2 default: Microsoft routes Copilot across model vendors,
+  so unbound flows remain `unknown`. - `microsoft-decision` and the qualified `azure_ai/microsoft-
+  decision` → bloc `cn`, organisation naming base and tuner (`Alibaba (Microsoft Decision-1 post-
+  training)`): Microsoft-Decision-1 is Microsoft-published but documented by Microsoft as post-
+  trained on Qwen3.5-9B, so the fine-tunes-inherit-base rule assigns Alibaba's bloc (the Bespoke
   Nimble LoRA precedent).
 
 #### Scenario: MAI-Code resolves on both surfaces
@@ -477,32 +520,33 @@ matched case-insensitively, anchored, longest-first per the existing matching ru
   only its own models)
 
 ### Requirement: Semantic-ranker, SAM, Alibaba video, Beam, and Drex families resolve provenance
-The bundled provenance map SHALL resolve the following drift-run families, all patterns
-matched case-insensitively, anchored, longest-first per the existing matching rules:
 
-- `semantic-ranker` and the qualified `vertex_ai/semantic-ranker` → bloc `us`,
-  organisation Google (the Ranking API models on Vertex AI Agent Builder).
-- The qualified `meta/sam` form → bloc `us`, organisation Meta (the Segment Anything
-  line). NO bare `sam` stem SHALL exist — it prefix-matches unrelated identifiers such
-  as `sambanova`.
-- `happyhorse` → bloc `cn`, organisation Alibaba (closed, API-only video family; base
-  lineage undisclosed, so no tuner/base label). `wan2.` and `wan3.` → bloc `cn`,
-  organisation naming the Wan-AI publishing line. NO bare `wan` stem SHALL exist — it
-  prefix-matches every `wandb/<org>/<model>` identifier.
-- `beam`, the HF-org form `reflection/beam`, and the three observed host-qualified forms
-  `baseten/reflection/beam`, `together_ai/reflection/beam`, `nebius/reflection/beam` →
-  bloc `us`, organisation Reflection AI (Beam 1.0, pretrained from scratch, Apache-2.0).
-- The active Drex v2.0 forms `drex-v2.0`, `nace/drex-v2.0`, and `nace-ai/drex-v2.0`, and
-  the immutable HF checkpoints `nace-ai/drex-v1.5` and `nace-ai/drex-max-v1` → bloc `cn`,
-  organisation naming base and tuner (`Alibaba (Nace Drex post-train)`): v2.0 uses a
-  Qwen3.6-35B-A3B backbone, HF v1.5 post-trains Xiaomi MiMo-V2.6-Distill-Qwen-9B, and Max
-  v1 declares Qwen3.8-27B as its base, so the fine-tunes-inherit-base rule assigns Alibaba's
-  bloc. The bare and `nace/` API forms `drex-v1.5`, `nace/drex-v1.5`, `drex-latest`,
-  `nace/drex-latest`, `drex-max`, `nace/drex-max`, `drex-max-v1.1`, and
-  `nace/drex-max-v1.1` SHALL NOT inherit checkpoint lineage and SHALL keep provenance
-  `unknown`. `nace/drex-v1.0` SHALL remain unresolved (lineage undisclosed in primary sources)
-  and retain its existing accept-unknown residue. None of the wave-7 providers SHALL carry a
-  tier-2 provenance default.
+The bundled provenance map SHALL resolve the following drift-run families, all patterns matched
+case-insensitively, anchored, longest-first per the existing matching rules: - `semantic-ranker` and
+the qualified `vertex_ai/semantic-ranker` → bloc `us`, organisation Google (the Ranking API models
+on Vertex AI Agent Builder). - The qualified `meta/sam` form → bloc `us`, organisation Meta (the
+Segment Anything line).
+
+#### Scenario: Semantic-ranker, SAM, Alibaba video, Beam, and Drex families resolve provenance details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: NO bare `sam` stem SHALL exist — it prefix-matches unrelated
+  identifiers such as `sambanova`. - `happyhorse` → bloc `cn`, organisation Alibaba (closed, API-
+  only video family; base lineage undisclosed, so no tuner/base label). `wan2.` and `wan3.` → bloc
+  `cn`, organisation naming the Wan-AI publishing line. NO bare `wan` stem SHALL exist — it prefix-
+  matches every `wandb/<org>/<model>` identifier. - `beam`, the HF-org form `reflection/beam`, and
+  the three observed host-qualified forms `baseten/reflection/beam`, `together_ai/reflection/beam`,
+  `nebius/reflection/beam` → bloc `us`, organisation Reflection AI (Beam 1.0, pretrained from
+  scratch, Apache-2.0). - The active Drex v2.0 forms `drex-v2.0`, `nace/drex-v2.0`, and `nace-
+  ai/drex-v2.0`, and the immutable HF checkpoints `nace-ai/drex-v1.5` and `nace-ai/drex-max-v1` →
+  bloc `cn`, organisation naming base and tuner (`Alibaba (Nace Drex post-train)`): v2.0 uses a
+  Qwen3.6-35B-A3B backbone, HF v1.5 post-trains Xiaomi MiMo-V2.6-Distill-Qwen-9B, and Max v1
+  declares Qwen3.8-27B as its base, so the fine-tunes-inherit-base rule assigns Alibaba's bloc. The
+  bare and `nace/` API forms `drex-v1.5`, `nace/drex-v1.5`, `drex-latest`, `nace/drex-latest`,
+  `drex-max`, `nace/drex-max`, `drex-max-v1.1`, and `nace/drex-max-v1.1` SHALL NOT inherit
+  checkpoint lineage and SHALL keep provenance `unknown`. `nace/drex-v1.0` SHALL remain unresolved
+  (lineage undisclosed in primary sources) and retain its existing accept-unknown residue. None of
+  the wave-7 providers SHALL carry a tier-2 provenance default.
 
 #### Scenario: Google rerankers resolve on both forms
 - **WHEN** model references `vertex_ai/semantic-ranker-default` and
@@ -551,37 +595,36 @@ matched case-insensitively, anchored, longest-first per the existing matching ru
   with undisclosed API versions)
 
 ### Requirement: Azure region-namespace o-series, Clairic, Step-5, and Baseten decision models resolve provenance
-The bundled provenance map SHALL resolve the following drift-run families, all patterns
-matched case-insensitively, anchored, longest-first per the existing matching rules:
 
-- The qualified `azure/eu/o1`, `azure/eu/o3`, `azure/us/o1`, and `azure/us/o3` forms →
-  bloc `us`, organisation OpenAI: the Azure namespace has grown region segments, and
-  only the bare forms fail to resolve (versioned siblings already match the
-  dash-anchored `o1-`/`o3-`/`o4-` patterns via the suffix walk). NO bare `o1` or `o3`
-  stem SHALL be added — the dash anchor is what keeps those short stems safe, and the
-  region segments SHALL NOT be added to the passthrough orgs (stripping them would
-  expose exactly that bare-stem surface).
-- The hub-qualified `cloudflare/clairic` form → bloc `us`, organisation Cloudflare (the
-  wave-4 `clef` precedent: the `@cf/cloudflare/clairic` form is covered through it via
-  the suffix walk). Clairic is Cloudflare's own Workers AI extraction model with no
-  disclosed base lineage — own model until lineage says otherwise.
-- `step-5` (version-anchored, matching the existing `step-3.` convention) and the
-  qualified `opencode_go/step-5` form → bloc `cn`, organisation StepFun (Shanghai
-  entity, CAC-filed; Step 5 Preview is open weights under the StepFun Model License).
-  NO bare `step` stem SHALL exist.
-- The four documented Baseten decision-model forms —
-  `baseten/decision-models/baseten-elephant`, `baseten/decision-models/baseten-mammoth`,
-  and the HF-org forms `baselabs/elephant`, `baselabs/mammoth` → bloc `cn`, organisation
-  naming base and tuner (`Alibaba (Base Labs post-train)`): elephant-1 and mammoth-1 are
-  Base Labs full fine-tunes of Qwen3.5-9B and Qwen3.5-27B respectively (stated on the HF
-  cards), so the fine-tunes-inherit-base rule assigns Alibaba's bloc. NO bare
-  `elephant`/`mammoth` stems and NO `baseten/decision-models/` namespace wildcard SHALL
-  exist — a future Baseten decision model on a non-Qwen base must surface in the drift
-  report rather than inherit silently.
+The bundled provenance map SHALL resolve the following drift-run families, all patterns matched
+case-insensitively, anchored, longest-first per the existing matching rules: - The qualified
+`azure/eu/o1`, `azure/eu/o3`, `azure/us/o1`, and `azure/us/o3` forms → bloc `us`, organisation
+OpenAI:
 
-The `opencode_go` provider SHALL carry NO tier-2 provenance default: it is a
-multi-vendor subscription gateway, and its catalog resolves model-by-model through the
-existing family patterns.
+#### Scenario: Azure region-namespace o-series, Clairic, Step-5, and Baseten decision models resolve provenance details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: the Azure namespace has grown region segments, and only the
+  bare forms fail to resolve (versioned siblings already match the dash-anchored `o1-`/`o3-`/`o4-`
+  patterns via the suffix walk). NO bare `o1` or `o3` stem SHALL be added — the dash anchor is what
+  keeps those short stems safe, and the region segments SHALL NOT be added to the passthrough orgs
+  (stripping them would expose exactly that bare-stem surface). - The hub-qualified
+  `cloudflare/clairic` form → bloc `us`, organisation Cloudflare (the wave-4 `clef` precedent: the
+  `@cf/cloudflare/clairic` form is covered through it via the suffix walk). Clairic is Cloudflare's
+  own Workers AI extraction model with no disclosed base lineage — own model until lineage says
+  otherwise. - `step-5` (version-anchored, matching the existing `step-3.` convention) and the
+  qualified `opencode_go/step-5` form → bloc `cn`, organisation StepFun (Shanghai entity, CAC-filed;
+  Step 5 Preview is open weights under the StepFun Model License). NO bare `step` stem SHALL exist.
+  - The four documented Baseten decision-model forms — `baseten/decision-models/baseten-elephant`,
+  `baseten/decision-models/baseten-mammoth`, and the HF-org forms `baselabs/elephant`,
+  `baselabs/mammoth` → bloc `cn`, organisation naming base and tuner (`Alibaba (Base Labs post-
+  train)`): elephant-1 and mammoth-1 are Base Labs full fine-tunes of Qwen3.5-9B and Qwen3.5-27B
+  respectively (stated on the HF cards), so the fine-tunes-inherit-base rule assigns Alibaba's bloc.
+  NO bare `elephant`/`mammoth` stems and NO `baseten/decision-models/` namespace wildcard SHALL
+  exist — a future Baseten decision model on a non-Qwen base must surface in the drift report rather
+  than inherit silently. The `opencode_go` provider SHALL carry NO tier-2 provenance default: it is
+  a multi-vendor subscription gateway, and its catalog resolves model-by-model through the existing
+  family patterns.
 
 #### Scenario: Azure region-namespace bare forms resolve qualified
 - **WHEN** model references `azure/eu/o1`, `azure/eu/o3`, `azure/us/o1`, and
@@ -632,51 +675,48 @@ existing family patterns.
   multi-vendor gateway)
 
 ### Requirement: Wave-9 provider defaults and anchored patterns resolve the drift families
-The bundled provenance map SHALL resolve the following drift-run families, all patterns
-matched case-insensitively, anchored, longest-first per the existing matching rules:
 
-- Tier-2 provider default `soniox` → bloc `us`: Soniox is a first-party-only provider
-  (its ToS forbids reselling the service and its catalog is exclusively its own speech
-  models), which is exactly the provider-default contract. The whole `stt` family —
-  the legacy unversioned `stt-rt-preview` form and the versioned `stt-rt-v3…v5` /
-  `stt-async-*` ids — resolves through it. NO bare `stt`, `stt-rt`, or `stt-async`
-  stem SHALL be added: speech-to-text shorthand is generic vocabulary that no single
-  vendor may claim.
-- `eu-jeff` → bloc `eu`, organisation Bevelites (eu/jev): eu/jev serves only its own
-  decision model, so the dash-anchored brand stem is safe to claim; model references
-  (`eu-jeff-latest`, `eu-jeff-1.0.0`, and the `eu_jev/`-qualified forms via the suffix
-  walk) resolve at the pattern tier. The vendor discloses no base-model lineage, so
-  the classification is by operator (Bevelites GmbH, Germany) — if lineage is ever
-  disclosed, the pattern SHALL be revisited. A tier-2 provider default `eu_jev` →
-  `eu` SHALL also exist: the provider is first-party-only, so unbound flows on the
-  provider resolve by operator too. (The drift coverage check only credits provider
-  defaults for speech-category providers, so the pattern — not the default — is what
-  covers the `eu_jev/eu-jeff-*` ids there.)
-- `lfm2.` → bloc `us`, organisation Liquid AI: LFM2.5 is Liquid AI's own architecture
-  (MIT CSAIL spin-out) with extended pre-training over LFM2 — dot-anchored per the
-  `step-3.` convention, covering LFM2.5 and future LFM2.x point releases. NO bare
-  `lfm` stem SHALL exist.
-- `baseten/decision-models/baseten-joey` → bloc `cn`, organisation naming base and
-  tuner (`Alibaba (Base Labs post-train)`): joey-1 is post-trained from Qwen3.5-2B
-  (Baseten's own announcement), so the fine-tunes-inherit-base rule assigns Alibaba's
-  bloc — the same org label as the wave-8 elephant/mammoth entries. NO
-  `baseten/decision-models/` namespace wildcard SHALL exist: a future Base Labs model
-  on a non-Qwen base must surface in the drift report rather than inherit silently.
-- `motif-3` → bloc `kr`, organisation Motif Technologies: Motif-3 is a from-scratch
-  314B MoE ("fully in-house, proprietary design" per the model card) from a Korean
-  sovereign-AI national-team lab. Version-anchored; NO bare `motif` stem SHALL exist
-  (common English word).
-- The providers `streamlake`, `kyma`, `aiand`, `clf_ai_gateway`, `zerogpu`, and
-  `refuseless` SHALL carry NO tier-2 provenance default: each is multi-vendor
-  (or, for refuseless, multi-lineage), so their catalogs resolve model-by-model through
-  the existing family patterns. (`bigmodel` is not a new provider: it aliases to the
-  existing `zhipu` entry, whose pre-existing tier-2 `cn` default is unchanged — honest
-  for the whole current catalog since the third-party Vidu models are also cn-bloc.)
-- The families `abliteration/` (catalog placeholder ids on a non-provider namespace,
-  per-id lineage undisclosed) and `kyma/sonar` (upstream model not identified in any
-  primary source) SHALL remain provenance `unknown`, recorded as acknowledged residue
-  in `scripts/kb_drift_aliases.json` with dated judgments — accept unknown rather than
-  guess a bloc (the Drex v1.0 precedent).
+The bundled provenance map SHALL resolve the following drift-run families, all patterns matched
+case-insensitively, anchored, longest-first per the existing matching rules: - Tier-2 provider
+default `soniox` → bloc `us`: Soniox is a first-party-only provider (its ToS forbids reselling the
+service and its catalog is exclusively its own speech models), which is exactly the provider-default
+contract.
+
+#### Scenario: Wave-9 provider defaults and anchored patterns resolve the drift families details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: The whole `stt` family — the legacy unversioned `stt-rt-
+  preview` form and the versioned `stt-rt-v3…v5` / `stt-async-*` ids — resolves through it. NO bare
+  `stt`, `stt-rt`, or `stt-async` stem SHALL be added: speech-to-text shorthand is generic
+  vocabulary that no single vendor may claim. - `eu-jeff` → bloc `eu`, organisation Bevelites
+  (eu/jev): eu/jev serves only its own decision model, so the dash-anchored brand stem is safe to
+  claim; model references (`eu-jeff-latest`, `eu-jeff-1.0.0`, and the `eu_jev/`-qualified forms via
+  the suffix walk) resolve at the pattern tier. The vendor discloses no base-model lineage, so the
+  classification is by operator (Bevelites GmbH, Germany) — if lineage is ever disclosed, the
+  pattern SHALL be revisited. A tier-2 provider default `eu_jev` → `eu` SHALL also exist: the
+  provider is first-party-only, so unbound flows on the provider resolve by operator too. (The drift
+  coverage check only credits provider defaults for speech-category providers, so the pattern — not
+  the default — is what covers the `eu_jev/eu-jeff-*` ids there.) - `lfm2.` → bloc `us`,
+  organisation Liquid AI: LFM2.5 is Liquid AI's own architecture (MIT CSAIL spin-out) with extended
+  pre-training over LFM2 — dot-anchored per the `step-3.` convention, covering LFM2.5 and future
+  LFM2.x point releases. NO bare `lfm` stem SHALL exist. - `baseten/decision-models/baseten-joey` →
+  bloc `cn`, organisation naming base and tuner (`Alibaba (Base Labs post-train)`): joey-1 is post-
+  trained from Qwen3.5-2B (Baseten's own announcement), so the fine-tunes-inherit-base rule assigns
+  Alibaba's bloc — the same org label as the wave-8 elephant/mammoth entries. NO `baseten/decision-
+  models/` namespace wildcard SHALL exist: a future Base Labs model on a non-Qwen base must surface
+  in the drift report rather than inherit silently. - `motif-3` → bloc `kr`, organisation Motif
+  Technologies: Motif-3 is a from-scratch 314B MoE ("fully in-house, proprietary design" per the
+  model card) from a Korean sovereign-AI national-team lab. Version-anchored; NO bare `motif` stem
+  SHALL exist (common English word). - The providers `streamlake`, `kyma`, `aiand`,
+  `clf_ai_gateway`, `zerogpu`, and `refuseless` SHALL carry NO tier-2 provenance default: each is
+  multi-vendor (or, for refuseless, multi-lineage), so their catalogs resolve model-by-model through
+  the existing family patterns. (`bigmodel` is not a new provider: it aliases to the existing
+  `zhipu` entry, whose pre-existing tier-2 `cn` default is unchanged — honest for the whole current
+  catalog since the third-party Vidu models are also cn-bloc.) - The families `abliteration/`
+  (catalog placeholder ids on a non-provider namespace, per-id lineage undisclosed) and `kyma/sonar`
+  (upstream model not identified in any primary source) SHALL remain provenance `unknown`, recorded
+  as acknowledged residue in `scripts/kb_drift_aliases.json` with dated judgments — accept unknown
+  rather than guess a bloc (the Drex v1.0 precedent).
 
 #### Scenario: Soniox speech flows resolve through the provider default
 - **WHEN** an unbound flow on provider `soniox` carries no model reference, and the
@@ -743,42 +783,40 @@ matched case-insensitively, anchored, longest-first per the existing matching ru
   acknowledged residue with dated judgments in `scripts/kb_drift_aliases.json`
 
 ### Requirement: Wave-10 reseller families, dash-normalized anchors, and new labs resolve provenance
-The bundled provenance map SHALL resolve the following drift-run families, all patterns
-matched case-insensitively, anchored, longest-first per the existing matching rules:
 
-- `empiriolabs/perplexity-` → bloc `us`, organisation Perplexity: the reseller's
-  `perplexity-*` ids are genuine Perplexity models (author disclosed on the vendor's
-  own model pages). The pattern is qualified to the reseller namespace — NO bare
-  `perplexity-` stem SHALL be added.
-- `seed-2-` → bloc `cn`, organisation ByteDance, and `step-3-` → bloc `cn`,
-  organisation StepFun: dash-normalized forms of families whose dot-anchored patterns
-  (`seed-2.`, `step-3.`) already exist. Both SHALL remain version-anchored; no bare
-  `seed` or `step` stem.
-- `stepaudio-` → bloc `cn`, organisation StepFun; `tongyi-embedding-vision` → bloc
-  `cn`, organisation Alibaba; `skylark-embedding` → bloc `cn`, organisation ByteDance.
-  NO bare `skylark` stem SHALL exist (common English word).
-- `fugu-` → bloc `jp`, organisation Sakana AI: Sakana's Fugu orchestration models;
-  the existing `sakana/` pattern cannot cover the reseller's unqualified `fugu-*` ids.
-- `aplomb-1` → bloc `cn`, organisation naming base and tuner (`Alibaba (EmpirioLabs
-  post-train)`): EmpirioLabs' first-party model is a documented fine-tune of
-  Qwen3.5-4B, so the fine-tunes-inherit-base rule applies.
-- `jina-reranker-m0`, `jina-reranker-v3`, and `jina-reranker-v3.5` → bloc `cn`,
-  organisation naming base and tuner (`Alibaba (Jina AI post-train)`): all three rerankers document
-  Qwen bases on their HF cards (Qwen2-VL-2B-Instruct and Qwen3-0.6B). The m0 and v3.5 patterns are
-  exact version-anchored stems; v3 has the same assignment as its longer v3.5 successor. The
-  jina-bert-based v1/v2 line (own lineage, covered by the `jina_ai` tier-2 `eu` default, which is
-  unchanged) is NOT swept into the cn claim.
-- `grok4.` → bloc `us`, organisation xAI: the undashed Grok 4.6 alias (official id is
-  dashed `grok-4.6`); dot-anchored, sibling of the existing `grok-` pattern.
-- `ripple-65b` → bloc `us`, organisation Ricursive Intelligence (from-scratch 64.8B,
-  Apache-2.0); `rnj-1` → bloc `us`, organisation Essential AI (from-scratch 8B,
-  Apache-2.0). Both version-anchored — NO bare `ripple` or `rnj` stem.
-- `together_ai/elorian-labs/glimpse-1.0` SHALL remain provenance `unknown`, recorded
-  as acknowledged residue: Elorian AI post-trained it from an unnamed open-weights
-  base, and lineage undisclosed means accept unknown rather than guess a bloc (the
-  Drex v1.0 precedent).
-- The providers `empiriolabs`, `hostinger_router`, and `wally` SHALL carry NO tier-2
-  provenance default: all three serve multi-vendor catalogs.
+The bundled provenance map SHALL resolve the following drift-run families, all patterns matched
+case-insensitively, anchored, longest-first per the existing matching rules: -
+`empiriolabs/perplexity-` → bloc `us`, organisation Perplexity: the reseller's `perplexity-*` ids
+are genuine Perplexity models (author disclosed on the vendor's own model pages). The pattern is
+qualified to the reseller namespace — NO bare `perplexity-` stem SHALL be added.
+
+#### Scenario: Wave-10 reseller families, dash-normalized anchors, and new labs resolve provenance details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: - `seed-2-` → bloc `cn`, organisation ByteDance, and `step-3-`
+  → bloc `cn`, organisation StepFun: dash-normalized forms of families whose dot-anchored patterns
+  (`seed-2.`, `step-3.`) already exist. Both SHALL remain version-anchored; no bare `seed` or `step`
+  stem. - `stepaudio-` → bloc `cn`, organisation StepFun; `tongyi-embedding-vision` → bloc `cn`,
+  organisation Alibaba; `skylark-embedding` → bloc `cn`, organisation ByteDance. NO bare `skylark`
+  stem SHALL exist (common English word). - `fugu-` → bloc `jp`, organisation Sakana AI: Sakana's
+  Fugu orchestration models; the existing `sakana/` pattern cannot cover the reseller's unqualified
+  `fugu-*` ids. - `aplomb-1` → bloc `cn`, organisation naming base and tuner (`Alibaba (EmpirioLabs
+  post-train)`): EmpirioLabs' first-party model is a documented fine-tune of Qwen3.5-4B, so the
+  fine-tunes-inherit-base rule applies. - `jina-reranker-m0`, `jina-reranker-v3`, and `jina-
+  reranker-v3.5` → bloc `cn`, organisation naming base and tuner (`Alibaba (Jina AI post-train)`):
+  all three rerankers document Qwen bases on their HF cards (Qwen2-VL-2B-Instruct and Qwen3-0.6B).
+  The m0 and v3.5 patterns are exact version-anchored stems; v3 has the same assignment as its
+  longer v3.5 successor. The jina-bert-based v1/v2 line (own lineage, covered by the `jina_ai`
+  tier-2 `eu` default, which is unchanged) is NOT swept into the cn claim. - `grok4.` → bloc `us`,
+  organisation xAI: the undashed Grok 4.6 alias (official id is dashed `grok-4.6`); dot-anchored,
+  sibling of the existing `grok-` pattern. - `ripple-65b` → bloc `us`, organisation Ricursive
+  Intelligence (from-scratch 64.8B, Apache-2.0); `rnj-1` → bloc `us`, organisation Essential AI
+  (from-scratch 8B, Apache-2.0). Both version-anchored — NO bare `ripple` or `rnj` stem. -
+  `together_ai/elorian-labs/glimpse-1.0` SHALL remain provenance `unknown`, recorded as acknowledged
+  residue: Elorian AI post-trained it from an unnamed open-weights base, and lineage undisclosed
+  means accept unknown rather than guess a bloc (the Drex v1.0 precedent). - The providers
+  `empiriolabs`, `hostinger_router`, and `wally` SHALL carry NO tier-2 provenance default: all three
+  serve multi-vendor catalogs.
 
 #### Scenario: Reseller Perplexity ids resolve qualified
 - **WHEN** model references `empiriolabs/perplexity-sonar-pro` and
@@ -865,14 +903,19 @@ it SHALL remain load-bearing; no Replicate provider-level provenance default SHA
 
 ### Requirement: Wave-11 model families resolve through anchored patterns
 
-The bundled provenance map SHALL resolve the source-backed wave-11 families using the exact
-patterns and organisations specified in design: OpenAI CSAM/us; TypeSafe Jev/us; Alibaba Wan/cn;
-Bria/il; ElevenLabs/us; HeyGen Avatar/us; Ideogram/ca; Inworld/us; Kuaishou Kling/cn; Lightricks
-LTX/il; Luma Photon/us; Real-ESRGAN/cn; Isaac/cn by Qwen inheritance; PlayAI/us; Pruna's disclosed
-FLUX/eu, HiDream/cn, Wan/cn, and LTX/il derivatives; QuiverAI/ca; Recraft/us; Resemble AI/us;
-Sync Labs/us; and Nace's pinned open Max v1/cn. Every pattern SHALL be owner-qualified except the
-distinctive bare stems explicitly approved in design D3. Fine-tunes and optimized deployments
-SHALL name the base and post-trainer/optimizer in their organisation labels.
+The bundled provenance map SHALL resolve the source-backed wave-11 families using the exact patterns
+and organisations specified in design: OpenAI CSAM/us; TypeSafe Jev/us; Alibaba Wan/cn; Bria/il;
+ElevenLabs/us; HeyGen Avatar/us; Ideogram/ca; Inworld/us; Kuaishou Kling/cn; Lightricks LTX/il; Luma
+Photon/us; Real-ESRGAN/cn; Isaac/cn by Qwen inheritance; PlayAI/us; Pruna's disclosed FLUX/eu,
+HiDream/cn, Wan/cn, and LTX/il derivatives; QuiverAI/ca;
+
+#### Scenario: Wave-11 model families resolve through anchored patterns details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: Recraft/us; Resemble AI/us; Sync Labs/us; and Nace's pinned
+  open Max v1/cn. Every pattern SHALL be owner-qualified except the distinctive bare stems
+  explicitly approved in design D3. Fine-tunes and optimized deployments SHALL name the base and
+  post-trainer/optimizer in their organisation labels.
 
 #### Scenario: Named model variants share their family provenance
 - **WHEN** references include `replicate/ideogram-ai/ideogram-v3-turbo`,
@@ -941,14 +984,19 @@ Canadian provenance or residency from that qualifier.
 ### Requirement: Wave-12 source-backed model families resolve through anchored patterns
 
 The bundled provenance map SHALL resolve the 41 directly attributable wave-12 ids using the exact
-anchors, organisations, and blocs enumerated in design D2. These comprise Gnani Prisma/in; Gradium
-TTS/eu; Vispark Vision/in; Jina v5 text/omni small/cn and nano/eu with their named base and
-component organisations; Cohere Tiny Aya and North/ca; Respan Span/us; Baseten Bison and
-Groundhog/us by Gemma inheritance; Ideogram/ca; Juggernaut Flux/eu by FLUX inheritance;
-Sarvam-105B/in; Cartesia Sonic/us; Liquid d1/us; Adept Fuyu/us; Google Genie/us; Kev/cn and Tev1/cn
-by Qwen inheritance; Kokoro/us by StyleTTS2 inheritance; and Zyphra Zamba2/us. Patterns SHALL use
-the approved owner/version qualification and SHALL NOT introduce broad generic stems or new
-multi-model provider defaults. Fine-tune organisation labels SHALL name both base and post-trainer.
+anchors, organisations, and blocs enumerated in design D2.
+
+#### Scenario: Wave-12 source-backed model families resolve through anchored patterns details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: These comprise Gnani Prisma/in; Gradium TTS/eu; Vispark
+  Vision/in; Jina v5 text/omni small/cn and nano/eu with their named base and component
+  organisations; Cohere Tiny Aya and North/ca; Respan Span/us; Baseten Bison and Groundhog/us by
+  Gemma inheritance; Ideogram/ca; Juggernaut Flux/eu by FLUX inheritance; Sarvam-105B/in; Cartesia
+  Sonic/us; Liquid d1/us; Adept Fuyu/us; Google Genie/us; Kev/cn and Tev1/cn by Qwen inheritance;
+  Kokoro/us by StyleTTS2 inheritance; and Zyphra Zamba2/us. Patterns SHALL use the approved
+  owner/version qualification and SHALL NOT introduce broad generic stems or new multi-model
+  provider defaults. Fine-tune organisation labels SHALL name both base and post-trainer.
 
 #### Scenario: Mixed Jina backbones retain distinct provenance
 - **WHEN** the four Jina v5 text/omni small/nano base ids and task-suffixed variants are matched
@@ -1112,8 +1160,13 @@ The bundled map SHALL resolve `amazon.ergo-` to Amazon/`us`, including the exist
 `us.` inference-profile passthroughs; `timbre-` to Gnani AI/`in`; and `zoom-scribe-` to Zoom
 Communications/`us`. The 12 current Zoom Scribe IDs SHALL be covered: Arabic, German, English,
 English Pro, Spanish, French, Italian, Japanese, Korean, multilingual, Portuguese, and Chinese.
-Only the qualified `zoom_ai/whisper` reference SHALL resolve to OpenAI/`us`; no bare `whisper`
-pattern SHALL be added. None of these providers SHALL gain a new provider-level default.
+
+#### Scenario: Wave-14 Amazon, Gnani, and Zoom models resolve provenance details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: Only the qualified `zoom_ai/whisper` reference SHALL resolve
+  to OpenAI/`us`; no bare `whisper` pattern SHALL be added. None of these providers SHALL gain a new
+  provider-level default.
 
 #### Scenario: Amazon Ergo inference profiles resolve to Amazon
 

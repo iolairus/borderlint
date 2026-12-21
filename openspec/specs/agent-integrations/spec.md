@@ -1,16 +1,22 @@
 # agent-integrations Specification
 
 ## Purpose
-TBD - created by archiving change add-agent-integrations. Update Purpose after archive.
+Guidance for installing and using Borderlint from AI coding agents, including pre-edit and post-edit
+scans and the enforcement backstop.
 ## Requirements
 ### Requirement: Agent snippets instruct a pre-addition scan
 
-The project SHALL ship integration snippets for AI coding agents (at minimum Claude Code and
-Cursor) that instruct the agent to run a baseline borderlint scan before introducing any AI SDK
-import, endpoint reference, or model identifier — using the project's policy when one exists and
-inventory mode otherwise. The snippets SHALL also instruct the agent to scan again after making
-the proposed change and before committing, and to report any resulting new non-`local` or
-`unknown` flow in the conversation.
+The project SHALL ship integration snippets for AI coding agents (at minimum Claude Code and Cursor)
+that instruct the agent to run a baseline borderlint scan before introducing any AI SDK import,
+endpoint reference, or model identifier — using the project's policy when one exists and inventory
+mode otherwise.
+
+#### Scenario: Agent snippets instruct a pre-addition scan details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: The snippets SHALL also instruct the agent to scan again after
+  making the proposed change and before committing, and to report any resulting new non-`local` or
+  `unknown` flow in the conversation.
 
 #### Scenario: Claude Code snippet content
 
@@ -40,12 +46,17 @@ the SBOM baseline.
   added non-`local` pair
 
 ### Requirement: Documented installation
-The README SHALL document how to install each shipped snippet in its target tool. For Claude
-Code the documented primary path SHALL be the plugin marketplace install
-(`/plugin marketplace add iolairus/borderlint`, then `/plugin install borderlint@borderlint`),
-with manual placement of the canonical SKILL.md and the `claude-code.md` rules fragment
-(appended to `CLAUDE.md`/`AGENTS.md`) retained as documented fallbacks for plugin-less setups;
-for Cursor the documented path remains manual placement of the rules file.
+
+The README SHALL document how to install each shipped snippet in its target tool.
+
+#### Scenario: Documented installation details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: For Claude Code the documented primary path SHALL be the
+  plugin marketplace install (`/plugin marketplace add iolairus/borderlint`, then `/plugin install
+  borderlint@borderlint`), with manual placement of the canonical SKILL.md and the `claude-code.md`
+  rules fragment (appended to `CLAUDE.md`/`AGENTS.md`) retained as documented fallbacks for plugin-
+  less setups; for Cursor the documented path remains manual placement of the rules file.
 
 #### Scenario: Installation documented
 - **WHEN** a user reads the README's agentic-coding section

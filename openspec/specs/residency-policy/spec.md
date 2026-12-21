@@ -1,7 +1,8 @@
 # residency-policy Specification
 
 ## Purpose
-TBD - created by archiving change mvp-residency-scanner. Update Purpose after archive.
+Policy loading and deny-by-default evaluation of residency, sovereignty, provenance, providers, and
+models.
 ## Requirements
 ### Requirement: Classification-keyed policy
 The system SHALL accept a policy that maps each data classification to an allow-list of acceptable
@@ -143,7 +144,19 @@ per-classification sovereignty allow-lists, an `on_unknown` setting (`warn` or `
 - **THEN** flows for the `customer-pii` classification are evaluated against that sovereignty allow-list
 
 ### Requirement: Sovereignty deny-by-default evaluation
-A flow whose sovereignty is not on the allow-list for the active classification's sovereignty block SHALL be reported as a `sovereignty` reason; a flow whose sovereignty is on the allow-list SHALL pass the sovereignty check. A flow with sovereignty `unknown` SHALL be treated according to the `on_unknown` setting. A flow with sovereignty `local` SHALL NOT count as a sovereignty violation regardless of the allow-list, mirroring the residency `local` exemption, because self-hosted inference has no external sovereign. Every sovereignty evaluation MUST respect the active classification's declared allow-list.
+
+A flow whose sovereignty is not on the allow-list for the active classification's sovereignty block
+SHALL be reported as a `sovereignty` reason; a flow whose sovereignty is on the allow-list SHALL
+pass the sovereignty check. A flow with sovereignty `unknown` SHALL be treated according to the
+`on_unknown` setting.
+
+#### Scenario: Sovereignty deny-by-default evaluation details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: A flow with sovereignty `local` SHALL NOT count as a
+  sovereignty violation regardless of the allow-list, mirroring the residency `local` exemption,
+  because self-hosted inference has no external sovereign. Every sovereignty evaluation MUST respect
+  the active classification's declared allow-list.
 
 #### Scenario: Sovereignty outside the allow-list
 - **WHEN** the `customer-pii` sovereignty allow-list is `eu`, `uk`, `local` and a flow resolves to sovereignty `us`
@@ -185,14 +198,20 @@ provider deny-list entry.
 - **THEN** the finding is `waived` and does not contribute to the exit code
 
 ### Requirement: Optional provenance policy block
-The system SHALL accept an optional `provenance` block in the policy. When the block is absent,
-no provenance evaluation SHALL occur and no `provenance`, `provenance_unknown`, or
-`model_denied` finding reason SHALL be produced, so that existing policies behave identically to before. When present, the
-block MAY declare per-classification provenance allow-lists, an `on_unknown` setting (`warn`
-or `fail`, default `warn`), and a `deny_models` list of anchored model-identifier prefixes.
-Deny entries SHALL be non-empty strings of at least three characters after lowercasing; an
-invalid entry SHALL fail policy load with an error naming it. Provenance bloc tokens in the block SHALL be validated against the
-provenance vocabulary at policy load time.
+
+The system SHALL accept an optional `provenance` block in the policy. When the block is absent, no
+provenance evaluation SHALL occur and no `provenance`, `provenance_unknown`, or `model_denied`
+finding reason SHALL be produced, so that existing policies behave identically to before.
+
+#### Scenario: Optional provenance policy block details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: When present, the block MAY declare per-classification
+  provenance allow-lists, an `on_unknown` setting (`warn` or `fail`, default `warn`), and a
+  `deny_models` list of anchored model-identifier prefixes. Deny entries SHALL be non-empty strings
+  of at least three characters after lowercasing; an invalid entry SHALL fail policy load with an
+  error naming it. Provenance bloc tokens in the block SHALL be validated against the provenance
+  vocabulary at policy load time.
 
 #### Scenario: Absent provenance block leaves behaviour unchanged
 - **WHEN** a policy has no `provenance` block
@@ -270,21 +289,27 @@ an explicit provider deny-list entry or an explicit model deny-list entry.
 - **THEN** the finding still fails with the `model_denied` reason
 
 ### Requirement: Model deny-list evaluation
-The system SHALL report a `model_denied` reason for a finding whose model identifier matches
-an entry of the provenance block's `deny_models` list. `model_denied` SHALL be a default member
-of the failure set, exactly as `denied_provider` is, so a denied model fails the run unless the
-policy explicitly removes it from `fail_on`. Matching SHALL apply the same identifier
-normalization as the provenance map — lowercasing, model-file
-basenames, redistributor-org stripping, and version-pin stripping — so a denied family cannot
-be dodged by a repository path or a version suffix. Matching SHALL additionally test every
-candidate form the provenance map would try for that identifier, including forms with a host-like
-or curated local-runtime namespace segment disregarded, so a denied family cannot be dodged by
-pulling it through a registry, a mirror, or a runtime launcher. The deny SHALL apply to provider
-flows with a bound model identifier and to standalone model-reference findings alike. A finding with
-no model identifier SHALL NOT match any deny entry. Because the candidate set is deliberately wider than
-the map's primary form, an internal image name whose final segment begins with a denied family prefix is
-denied too; that over-reach is fail-closed, is recorded in the design (Risks, R1), and is scoped by
-narrowing the `deny_models` entry rather than by weakening the matcher.
+
+The system SHALL report a `model_denied` reason for a finding whose model identifier matches an
+entry of the provenance block's `deny_models` list. `model_denied` SHALL be a default member of the
+failure set, exactly as `denied_provider` is, so a denied model fails the run unless the policy
+explicitly removes it from `fail_on`.
+
+#### Scenario: Model deny-list evaluation details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: Matching SHALL apply the same identifier normalization as the
+  provenance map — lowercasing, model-file basenames, redistributor-org stripping, and version-pin
+  stripping — so a denied family cannot be dodged by a repository path or a version suffix. Matching
+  SHALL additionally test every candidate form the provenance map would try for that identifier,
+  including forms with a host-like or curated local-runtime namespace segment disregarded, so a
+  denied family cannot be dodged by pulling it through a registry, a mirror, or a runtime launcher.
+  The deny SHALL apply to provider flows with a bound model identifier and to standalone model-
+  reference findings alike. A finding with no model identifier SHALL NOT match any deny entry.
+  Because the candidate set is deliberately wider than the map's primary form, an internal image
+  name whose final segment begins with a denied family prefix is denied too; that over-reach is
+  fail-closed, is recorded in the design (Risks, R1), and is scoped by narrowing the `deny_models`
+  entry rather than by weakening the matcher.
 
 #### Scenario: A denied family fails regardless of the serving host
 - **WHEN** `deny_models` contains `deepseek` and a Bedrock flow binds the model reference `deepseek.r1-v1:0`

@@ -1,13 +1,22 @@
 # ten-minute-demo Specification
 
 ## Purpose
-TBD - created by archiving change ten-minute-demo. Update Purpose after archive.
+A runnable demonstration from installation through scanning, policy enforcement, and evidence
+outputs.
 ## Requirements
 ### Requirement: Runnable ten-minute demonstration
 
-The project SHALL provide a one-command demonstration that invokes the real borderlint CLI against a bundled synthetic application and writes results to a caller-selected output directory. The demonstration SHALL cover an inventory scan, profile-seeded policy creation, policy enforcement, and remediation output without requiring runtime network access after installation.
+The project SHALL provide a one-command demonstration that invokes the real borderlint CLI against a
+bundled synthetic application and writes results to a caller-selected output directory. The
+demonstration SHALL cover an inventory scan, profile-seeded policy creation, policy enforcement, and
+remediation output without requiring runtime network access after installation.
 
-The demonstration runner SHALL return zero only when all expected commands and outputs succeed. It SHALL treat exit 1 as expected only for the documented policy-violation scans and MUST NOT suppress unexpected command failures.
+#### Scenario: Runnable ten-minute demonstration details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: The demonstration runner SHALL return zero only when all
+  expected commands and outputs succeed. It SHALL treat exit 1 as expected only for the documented
+  policy-violation scans and MUST NOT suppress unexpected command failures.
 
 #### Scenario: User runs the complete demo
 - **GIVEN** borderlint and its bundled examples are available

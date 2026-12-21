@@ -1,7 +1,7 @@
 # policy-init Specification
 
 ## Purpose
-TBD - created by archiving change init-policy-wizard. Update Purpose after archive.
+Interactive creation of starter residency, sovereignty, and provenance policies.
 ## Requirements
 ### Requirement: Init command availability
 The CLI SHALL provide an `init` command that scaffolds a `residency.json` policy by interviewing the

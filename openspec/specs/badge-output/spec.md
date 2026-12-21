@@ -1,7 +1,7 @@
 # badge-output Specification
 
 ## Purpose
-TBD - created by archiving change add-badge-format. Update Purpose after archive.
+Badge rendering of Borderlint scan summaries for repository documentation and CI status.
 ## Requirements
 ### Requirement: Shields.io endpoint badge format
 The CLI SHALL produce a shields.io endpoint JSON badge when `--format badge` is requested, conforming to schema version 1 with fields: `schemaVersion`, `label`, `message`, and `color`.

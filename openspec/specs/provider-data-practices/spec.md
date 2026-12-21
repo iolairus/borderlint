@@ -1,16 +1,21 @@
 # provider-data-practices Specification
 
 ## Purpose
-TBD - created by archiving change provider-data-practice-facts. Update Purpose after archive.
+Curated, cited provider retention and training practices for advisory review.
 ## Requirements
 ### Requirement: Bundled curated data-practice facts
-The system SHALL bundle a hand-curated knowledge base of per-provider data-practice facts,
-where each provider entry records: whether the provider trains on customer API data by
-default (`yes`, `no`, or `opt-out`), the retention window for API inputs and outputs when
-publicly documented, a link to the subprocessor list when one exists, and whether an
-enterprise tier changes any of these answers. Every entry SHALL carry a top-level
-last-reviewed date in ISO-8601 (`YYYY-MM-DD`) form, consistent with the other bundled
-knowledge bases.
+
+The system SHALL bundle a hand-curated knowledge base of per-provider data-practice facts, where
+each provider entry records: whether the provider trains on customer API data by default (`yes`,
+`no`, or `opt-out`), the retention window for API inputs and outputs when publicly documented, a
+link to the subprocessor list when one exists, and whether an enterprise tier changes any of these
+answers.
+
+#### Scenario: Bundled curated data-practice facts details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: Every entry SHALL carry a top-level last-reviewed date in
+  ISO-8601 (`YYYY-MM-DD`) form, consistent with the other bundled knowledge bases.
 
 #### Scenario: A fully curated provider entry
 - **WHEN** the data-practice knowledge base is loaded for a provider with all four facts curated
@@ -68,19 +73,25 @@ carrying its source citation; undocumented facts (subprocessors) SHALL be record
   Singapore storage disclosure
 
 ### Requirement: Curated facts for the top CN token-volume providers
+
 The bundled data-practice knowledge base SHALL carry cited entries for `deepseek`,
 `tencent_hunyuan`, and `zhipu`. DeepSeek SHALL retain training default `opt-out` (policy-level
 right, no documented API carve-out), PRC residency, and purpose-bound retention with no fixed
-window. Tencent TokenHub SHALL state training default `no`; with ZDR activated in Singapore,
-Frankfurt, or Silicon Valley it does not store Customer Content or Service Generated Content, and
-otherwise generally retains those categories up to 30 days after the task request, with separate
-configuration/diagnostic/billing limits. Zhipu SHALL distinguish domestic BigModel from
-international Z.ai: identifiable domestic customer API content retains training default `no` with
-anonymisation, generated-data optimisation, and non-personal-content exceptions quoted in locators;
-domestic retention remains China-based/minimum-necessary with statutory and backup limits, while
-Z.ai generally processes other Customer Data in Singapore and processes API content in real time
-without server storage. Domestic subprocessors SHALL be scoped to their account/payment/analytics
-surfaces and SHALL NOT be presented as an international Z.ai list.
+window.
+
+#### Scenario: Curated facts for the top CN token-volume providers details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: Tencent TokenHub SHALL state training default `no`; with ZDR
+  activated in Singapore, Frankfurt, or Silicon Valley it does not store Customer Content or Service
+  Generated Content, and otherwise generally retains those categories up to 30 days after the task
+  request, with separate configuration/diagnostic/billing limits. Zhipu SHALL distinguish domestic
+  BigModel from international Z.ai: identifiable domestic customer API content retains training
+  default `no` with anonymisation, generated-data optimisation, and non-personal-content exceptions
+  quoted in locators; domestic retention remains China-based/minimum-necessary with statutory and
+  backup limits, while Z.ai generally processes other Customer Data in Singapore and processes API
+  content in real time without server storage. Domestic subprocessors SHALL be scoped to their
+  account/payment/analytics surfaces and SHALL NOT be presented as an international Z.ai list.
 
 #### Scenario: DeepSeek entry retains the policy-level opt-out posture
 - **WHEN** the evidence pack or KB website renders data practices for `deepseek`
@@ -108,17 +119,23 @@ implying future availability.
 - **THEN** every non-null fact has a complete citation, no note claims sources were unreachable, and remaining nulls carry no misleading explanation
 
 ### Requirement: Curated facts for FAANG first-party AI platforms
+
 The bundled data-practice knowledge base SHALL carry cited entries for `meta_llama`, `vertex_ai`,
 `azure_foundry`, and `github_copilot`, each stating the scoped training default, retention posture,
 and enterprise/tier distinction. Meta Standard Services SHALL retain training `no`; Contributor
 Services (replacing Discounted Services) and Coding Harness defaults SHALL be disclosed, and
-authorised Hosted Platforms SHALL remain separate. Vertex SHALL retain training `no` while its
-retention fact enumerates the feature/model/contract-dependent behavior in design D4 rather than
-implying universal ZDR. Azure Foundry SHALL retain training `no`, use live canonical privacy URLs,
-and qualify Modified Abuse Monitoring by the 2026-11-01 model-availability cutoff and future
-withdrawal notice. GitHub SHALL retain the volume-licensed commercial training `no`, disclose
-individual-plan opt-out behavior, and cite feature-specific retention. Every non-null fact SHALL
-cite its current platform-specific document; undocumented facts SHALL remain null.
+authorised Hosted Platforms SHALL remain separate.
+
+#### Scenario: Curated facts for FAANG first-party AI platforms details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: Vertex SHALL retain training `no` while its retention fact
+  enumerates the feature/model/contract-dependent behavior in design D4 rather than implying
+  universal ZDR. Azure Foundry SHALL retain training `no`, use live canonical privacy URLs, and
+  qualify Modified Abuse Monitoring by the 2026-11-01 model-availability cutoff and future
+  withdrawal notice. GitHub SHALL retain the volume-licensed commercial training `no`, disclose
+  individual-plan opt-out behavior, and cite feature-specific retention. Every non-null fact SHALL
+  cite its current platform-specific document; undocumented facts SHALL remain null.
 
 #### Scenario: Meta Llama entry discloses its current service-tier split
 - **WHEN** data practices render for `meta_llama`
@@ -152,19 +169,24 @@ null.
 - **THEN** every non-null fact has a complete citation and no entry claims unavailability
 
 ### Requirement: Curated facts for high-traffic inference hosts
-The bundled data-practice knowledge base SHALL carry cited entries for the ten high-traffic
-multi-model inference hosts `cerebras`, `cohere`, `deepinfra`, `fireworks_ai`, `groq`,
-`mistral`, `openrouter`, `perplexity`, `sambanova`, and `together_ai`: each stating the
-training default for customer API traffic, the retention posture, the subprocessor list where
-one is published, and the enterprise/tier distinction where the provider's terms make one.
-Where a provider's training commitment is tier-dependent (`cohere`, `mistral`), the entry
-SHALL state the primary default and disclose the split in the tier fact, per the established
-tier-split convention. Where the effective data practice depends on a downstream party —
-partner models on `deepinfra`, routed model providers behind `openrouter` — the entry SHALL
-record both the host's own commitment and the downstream dependence. Facts the cited
-documents do not state SHALL remain null (notably `sambanova` retention), and a training
-default inferred from a purpose-limited license rather than an explicit no-training sentence
-SHALL quote the actual clause in its locator (`cerebras`, `sambanova`).
+
+The bundled data-practice knowledge base SHALL carry cited entries for the ten high-traffic multi-
+model inference hosts `cerebras`, `cohere`, `deepinfra`, `fireworks_ai`, `groq`, `mistral`,
+`openrouter`, `perplexity`, `sambanova`, and `together_ai`: each stating the training default for
+customer API traffic, the retention posture, the subprocessor list where one is published, and the
+enterprise/tier distinction where the provider's terms make one.
+
+#### Scenario: Curated facts for high-traffic inference hosts details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: Where a provider's training commitment is tier-dependent
+  (`cohere`, `mistral`), the entry SHALL state the primary default and disclose the split in the
+  tier fact, per the established tier-split convention. Where the effective data practice depends on
+  a downstream party — partner models on `deepinfra`, routed model providers behind `openrouter` —
+  the entry SHALL record both the host's own commitment and the downstream dependence. Facts the
+  cited documents do not state SHALL remain null (notably `sambanova` retention), and a training
+  default inferred from a purpose-limited license rather than an explicit no-training sentence SHALL
+  quote the actual clause in its locator (`cerebras`, `sambanova`).
 
 #### Scenario: Zero-retention-by-default hosts state their exceptions
 - **WHEN** data practices render for `fireworks_ai`, `perplexity`, or `deepinfra`
@@ -222,13 +244,18 @@ names the list URL as canonical, and SHALL NOT claim the source was unreachable.
 The nine stale entries not covered by the CN or FAANG requirements below SHALL be refreshed using
 the provider-authored sources and exact scope limits in design D4: Alibaba DashScope retains
 training `no` but removes its unsupported deletion promise; Anthropic gains its DPA-identified
-subprocessor URL; Azure OpenAI records the Modified Abuse Monitoring cutoff; Google Gemini retains
-Paid Service training `no` while correcting unpaid/paid retention and subprocessors; Moonshot adds
-enterprise ZDR and exclusions without changing its general `opt-out`; NVIDIA NIM records hosted
-trial API training `yes`, session/fine-tuning retention, and the production/self-hosted boundary;
-OpenAI corrects endpoint-specific retention and its subprocessor locator; and Xiaomi MiMo retains
-international training `no` while adding Team and regional-service facts. DeepSeek is addressed by
-the CN requirement and is the only date-only review in this wave.
+subprocessor URL; Azure OpenAI records the Modified Abuse Monitoring cutoff;
+
+#### Scenario: Wave-12 data-practice entries reflect current scoped facts details
+
+- **WHEN** the detailed conditions for this requirement apply
+- **THEN** the following rules apply: Google Gemini retains Paid Service training `no` while
+  correcting unpaid/paid retention and subprocessors; Moonshot adds enterprise ZDR and exclusions
+  without changing its general `opt-out`; NVIDIA NIM records hosted trial API training `yes`,
+  session/fine-tuning retention, and the production/self-hosted boundary; OpenAI corrects endpoint-
+  specific retention and its subprocessor locator; and Xiaomi MiMo retains international training
+  `no` while adding Team and regional-service facts. DeepSeek is addressed by the CN requirement and
+  is the only date-only review in this wave.
 
 #### Scenario: Null training values change only with direct evidence
 - **WHEN** the refreshed AWS Bedrock and NVIDIA NIM entries are loaded

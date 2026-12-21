@@ -1,7 +1,7 @@
 # plugin-packaging Specification
 
 ## Purpose
-TBD - created by archiving change package-claude-skill. Update Purpose after archive.
+Packaging and installation of Borderlint's coding-agent plugin and skills.
 ## Requirements
 ### Requirement: Repository is an installable Claude Code plugin marketplace
 The repository SHALL carry a `.claude-plugin/marketplace.json` manifest at its root declaring a
