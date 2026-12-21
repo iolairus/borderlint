@@ -104,7 +104,7 @@ and link to cross-border references. These details never change the verdict. See
 Use the same scan command in any pipeline. With GitHub Actions, use the composite action:
 
 ```yaml
-- uses: iolairus/borderlint@v1.20.0
+- uses: iolairus/borderlint@v1.20.1
   with: { path: ., policy: residency.json, classification: customer-pii }
 ```
 
