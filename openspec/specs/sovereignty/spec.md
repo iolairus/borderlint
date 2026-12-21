@@ -23,14 +23,11 @@ endpoint region alone.
 - **THEN** the flow's sovereignty is `cn`
 
 ### Requirement: Sovereignty bloc vocabulary
-The system SHALL express sovereignty using the blocs `us`, `eu`, `cn`, `uk`, `ru`, `in`, `il`,
-`ca`, `jp`, `kr`, `sg`, `au`, `ae`, `ch`, `vn`, `local`, and `unknown`. The `eu` bloc represents the EU/EEA
-as a single compelled-disclosure unit. The `local` bloc represents self-hosted inference with no
-external sovereign. The `unknown` bloc represents a sovereignty that cannot be statically
-determined. The system SHALL NOT emit any sovereignty bloc outside this vocabulary. Every bloc
-in the vocabulary SHALL have a source note in the bundled sovereignty map and a human-readable
-display name in report output. Policy allow-lists SHALL accept every bloc in the vocabulary:
-the policy module's validation vocabulary and the knowledge base's vocabulary SHALL be identical.
+
+Sovereignty SHALL use `us`, `eu`, `cn`, `uk`, `ru`, `in`, `il`, `ca`, `jp`, `kr`, `sg`,
+`au`, `ae`, `ch`, `vn`, `local`, and `unknown`. EU means EU/EEA; local means self-hosted;
+unknown means indeterminate. Every bloc SHALL have a source note and display name, and policy/KB
+vocabularies SHALL match exactly.
 
 #### Scenario: A US-headquartered provider resolves to us sovereignty
 - **WHEN** a flow is detected to OpenAI, Anthropic, Google Gemini, or AWS Bedrock

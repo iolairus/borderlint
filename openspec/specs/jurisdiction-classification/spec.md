@@ -1,23 +1,15 @@
 # jurisdiction-classification Specification
 
 ## Purpose
-TBD - created by archiving change mvp-residency-scanner. Update Purpose after archive.
+Resolution of detected providers and endpoints to data-residency jurisdictions using bundled and
+user knowledge bases.
 ## Requirements
 ### Requirement: Bundled east-west provider knowledge base
-The system SHALL ship a bundled knowledge base that maps AI providers — Western, Chinese, and
-other blocs (for example OpenAI, Anthropic, Google, Mistral, Cohere, Tencent Hunyuan, Alibaba
-DashScope, DeepSeek, Xiaomi MiMo, SCX.ai, AiHubMix, AWS Transcribe, TypeSafe AI, Prism
-Inference, Sail Research, Bespoke Labs, Laya, Strands Decider, Microsoft 365 Copilot,
-ScaleDown, CoralBricks, Inference APIs, Nace.AI, OpenInfer, OpenCode Go, StreamLake,
-Kyma API, ai&, CLF AI Gateway, ZeroGPU, Refuseless, eu/jev, EmpirioLabs,
-Hostinger AI Router, Wally) — to their SDK names,
-endpoint hosts, and a jurisdiction. A provider whose upstream API hostname is not documented
-MAY carry no endpoint hosts; the entry still records the provider's jurisdiction and
-sovereignty and MUST NOT carry a guessed hostname. A provider that is a self-hosted runtime —
-reachable only at a deployer-supplied address, with no vendor-operated endpoint — SHALL carry
-jurisdiction and sovereignty `local`. Where the documented API host is a shared multi-service
-surface (for example `graph.microsoft.com`, which serves all Microsoft Graph traffic, not only
-Copilot), the entry SHALL record the shared-surface caveat in its note.
+
+The bundled KB SHALL map the enumerated Western, Chinese, and other providers to documented SDKs,
+hosts, jurisdictions, and sovereignty. Undocumented hosts SHALL remain absent rather than guessed;
+self-hosted-only runtimes SHALL be `local`; shared multi-service hosts SHALL carry an explicit
+caveat.
 
 #### Scenario: Western and Chinese providers both resolve
 - **WHEN** a detection identifies `openai` and another identifies `deepseek`
@@ -375,13 +367,18 @@ For a region-in-endpoint provider (AWS Bedrock, Azure OpenAI, Vertex AI), the re
 - **THEN** the flow's sovereignty is `us` (AWS's home sovereign), not `hk`
 
 ### Requirement: Observability destination jurisdiction resolution
-Documented Langfuse and LangSmith hosted endpoints SHALL resolve to the exact country of their primary trace/application-data hosting region, independently of sovereignty. SDK-only detections and destinations without curated host evidence SHALL resolve to `unknown`. The bundled mappings SHALL be:
 
-- `cloud.langfuse.com` → `ie`; `us.cloud.langfuse.com` → `us`; `hipaa.cloud.langfuse.com` → `us`; `jp.cloud.langfuse.com` → `jp`.
-- `api.smith.langchain.com` → `us`; `eu.api.smith.langchain.com` → `nl`; `apac.api.smith.langchain.com` → `au`; `aws.api.smith.langchain.com` → `us`; `azure.api.smith.langchain.com` → `us`.
-- `us-central1.p.api.smith.langchain.com` → `us`; `europe-west4.p.api.smith.langchain.com` → `nl`; `australia-southeast1.p.api.smith.langchain.com` → `au`.
+Hosts SHALL map: `cloud.langfuse.com` →`ie`; `us.cloud.langfuse.com`/`hipaa.cloud.langfuse.com`
+→`us`; `jp.cloud.langfuse.com` →`jp`; `api.smith.langchain.com`/`aws.api.smith.langchain.com`
+/`azure.api.smith.langchain.com`/`us-central1.p.api.smith.langchain.com`→`us`;
+`eu.api.smith.langchain.com`/`europe-west4.p.api.smith.langchain.com` →`nl`;
+`apac.api.smith.langchain.com`/`australia-southeast1.p.api.smith.langchain.com` →`au`. SDK/uncurated
+SHALL be `unknown`; primary trace data only.
 
-These values SHALL describe primary trace/application-data residency and SHALL NOT assert the location of every backup, authentication, billing, support, or subprocessed copy.
+#### Scenario: Residency does not locate auxiliary service data
+- **WHEN** a hosted observability destination resolves to a curated jurisdiction
+- **THEN** that value describes only primary trace/application-data residency and asserts no
+  location for backups, authentication, billing, support, or subprocessed copies
 
 #### Scenario: Langfuse EU cloud resolves to Ireland
 - **WHEN** a flow references `cloud.langfuse.com`
@@ -426,14 +423,10 @@ a model-provenance default or be aliased to the distinct Grounding with Bing pro
 
 ### Requirement: Wave-12 providers resolve documented destinations
 
-The bundled provider and sovereignty KBs SHALL classify Gnani as `speech` with
-`api.vachana.ai`, residency `unknown`, and sovereignty `in`; Gradium as `speech` with its global,
-EU, and US API hosts, default residency `unknown`, sovereignty `eu`, and endpoint residency `eu`
-and `us` for the respective regional hosts; ResetData as `inference` with `api.resetdata.ai`,
-residency and sovereignty `au`; and Vispark as `inference` with `api.lab.vispark.in` and
-`api.vispark.in`, residency and sovereignty `in`. Documented SDK keys SHALL be included without
-claiming OpenAI-compatible clients as provider-specific SDKs. Missing hosted residency SHALL NOT
-be inferred from corporate domicile.
+Gnani and Gradium SHALL be `speech`; ResetData and Vispark `inference`. Gnani uses `api.vachana.ai`,
+unknown/`in`; Gradium has global unknown/`eu` and regional EU/US mappings; ResetData uses
+`api.resetdata.ai`, `au`/`au`; Vispark uses `api.lab.vispark.in` and `api.vispark.in`, `in`/`in`.
+Only documented SDKs apply; domicile SHALL NOT imply residency.
 
 #### Scenario: Gnani public API does not inherit Indian residency
 - **WHEN** a flow references `api.vachana.ai`
@@ -469,12 +462,10 @@ sovereignty.
 
 ### Requirement: Wave-14 providers resolve documented destinations
 
-The bundled provider and sovereignty KBs SHALL classify Lyceum as `inference` with
-`api.lyceum.technology`, residency `eu`, and sovereignty `eu`; Seltz as `service` with Python and
-npm SDK key `seltz`, `api.seltz.ai`, residency `unknown`, and sovereignty `us`; and Zoom AI Services
-as `speech` with `api.zoom.us`, residency `unknown`, and sovereignty `us`. Corporate domicile SHALL
-NOT substitute for undisclosed hosted residency. No provider-specific Zoom SDK coordinates SHALL be
-inferred from Zoom's broader platform packages.
+Lyceum SHALL use `api.lyceum.technology` as `inference`/`eu`; Seltz SHALL use `api.seltz.ai` and
+Python/npm `seltz` as `service` with unknown residency and US sovereignty; Zoom AI SHALL use
+`api.zoom.us` as `speech` with unknown residency and US sovereignty. Domicile SHALL NOT imply
+residency, and Zoom's broader platform packages SHALL NOT become provider-specific Zoom SDKs.
 
 #### Scenario: Lyceum resolves to documented European hosting
 

@@ -1,7 +1,8 @@
 # cli-and-reporting Specification
 
 ## Purpose
-TBD - created by archiving change mvp-residency-scanner. Update Purpose after archive.
+Command-line scan workflows and the text, JSON, diagram, SBOM, evidence, HTML, and related report
+formats.
 ## Requirements
 ### Requirement: Scan command
 The CLI SHALL provide a `scan` command that takes a path to scan, an optional policy, an optional
@@ -49,17 +50,11 @@ export is not a gate and SHALL exit zero regardless of violations.
 - **THEN** the CLI exits with a zero status
 
 ### Requirement: Output formats
-The CLI SHALL produce a human-readable report, a machine-readable JSON report, and a Mermaid
-flow map of detected flows. Every Mermaid node and subgraph label SHALL be emitted as a double-quoted
-string in which Mermaid's escape prefix `#` is replaced by `#35;` and an embedded double quote by
-`#quot;` — so that labels containing parentheses or slashes are carried inside the quotes rather than
-breaking the flow map. In the Mermaid flow map, each jurisdiction subgraph SHALL be titled by its
-jurisdiction code, and a provider that resolves to more than one jurisdiction SHALL render as a
-distinct node under each of those jurisdictions, each with an edge from the application node. The
-text report SHALL include a sovereignty column per flow, the JSON report SHALL include a
-`sovereignty` field per finding, and the Mermaid node label SHALL append the sovereignty bloc
-alongside the jurisdiction. Sovereignty SHALL be surfaced as additional information and SHALL NOT
-replace the residency jurisdiction in any output.
+
+The CLI SHALL emit text, JSON, and Mermaid reports. Mermaid labels SHALL be quoted and escape `#`
+and quotes, use jurisdiction-titled subgraphs, and repeat multi-jurisdiction providers per
+jurisdiction. Text, JSON, and Mermaid SHALL include sovereignty alongside residency without
+replacing it.
 
 #### Scenario: JSON output requested
 - **WHEN** the user requests JSON output
@@ -108,20 +103,11 @@ exit zero.
 - **THEN** the CLI reports detected flows and their jurisdictions and exits zero
 
 ### Requirement: Arrangement reference links
-For a flagged cross-border flow, the report SHALL surface reference link(s) to the relevant
-cross-border arrangement(s), drawn from a bundled arrangements list — each with a name, a URL, and a
-one-line summary — selected by the flow's jurisdictions and the declared home location or home regime,
-as context only and without adjudicating whether any applies. When a `home_location` is declared, the
-report SHALL surface the cross-border arrangement reference(s) mapped to that home location in the
-bundled regime map; a home location that maps to no arrangement SHALL surface no home-derived
-reference. The Greater Bay Area facilitation is one such mapping: the report SHALL surface the GBA
-Standard Contract variant matching the Special Administrative Region in the flow — the (Mainland, Hong
-Kong) contract for a flow spanning `hk` and `CN-GBA`, and the (Mainland, Macao) contract for a flow
-spanning `mo` and `CN-GBA` (a flow spanning both SARs surfaces both), where a flow "spans" the
-jurisdictions appearing among the home location and the flagged destinations. A plain `cn` destination
-SHALL NOT surface any GBA Standard Contract. A flagged flow to an EU/EEA jurisdiction SHALL surface the
-GDPR transfers reference. When no `home_location` is declared, a declared `home_regime` SHALL surface
-the existing GBA Standard Contract reference exactly as before.
+
+Flagged flows SHALL link bundled arrangements, each carrying a name, URL, and one-line summary, as
+non-adjudicative context selected by destination and home. HK/Macao GBA variants SHALL match their
+SARs, including both; plain `cn` SHALL NOT select GBA. EU/EEA SHALL select GDPR. Unmapped homes
+SHALL add none; legacy `home_regime` behavior SHALL remain.
 
 #### Scenario: A Hong Kong–GBA flow surfaces the GBA Standard Contract
 - **WHEN** a flagged flow crosses between `hk` and `CN-GBA` under a declared home regime
@@ -171,14 +157,11 @@ violation, and SHALL NOT contribute to the failure exit code. In SARIF, a waived
 - **THEN** its SARIF result has `level` `note` and a `suppressions` entry
 
 ### Requirement: Regime tags
-The report SHALL tag a flagged flow with the data-protection regime(s) implicated, drawn from the
-bundled regime map, as informational context. When a `home_location` is declared, the tags SHALL be
-derived from the regime mapped to the home location and the regime mapped to each flagged destination;
-a jurisdiction with no mapped regime SHALL contribute no tag. The bundled map includes `hk` → PDPO,
-`mo` → Macao PDPA, and `cn`/`CN-GBA` → PIPL. When no `home_location` is declared, the tags SHALL be
-derived from the declared `home_regime` and `cn`/`CN-GBA` destinations exactly as before (`pdpo` →
-PDPO, `pipl` or a `cn`/`CN-GBA` destination → PIPL). GDPR is surfaced as an arrangement reference only,
-never as a regime tag.
+
+Flagged flows SHALL carry informational regime tags derived from `home_location` and destination
+mappings. `hk`, `mo`, and `cn`/`CN-GBA` SHALL map to PDPO, Macao PDPA, and PIPL; unmapped
+jurisdictions SHALL add none. Legacy `home_regime` (`pdpo`/`pipl`) behavior SHALL remain, and GDPR
+SHALL be an arrangement reference only, never a tag.
 
 #### Scenario: HK entity sending to Mainland China
 - **WHEN** the declared home regime is `pdpo` and a flagged flow resolves to `cn` or `CN-GBA`
@@ -209,14 +192,11 @@ SHALL NOT appear as SARIF results or alter any SARIF result's level.
 - **THEN** regime tags and arrangement references add no results and change no result's level
 
 ### Requirement: AI data-flow SBOM export
-The CLI SHALL provide a `--format sbom` export that emits a policy-independent JSON inventory of every
-detected AI flow, under an envelope carrying a schema identifier (`borderlint.ai-dataflow-sbom/1`), the
-borderlint version, and the KB review date. Each component SHALL list a provider's id, name, sorted
-resolved jurisdiction(s), and call sites — each with `file`, `line`, `kind`, `evidence`, and
-`jurisdiction`. The document SHALL contain no per-flow severity, level, or verdict field. The export
-SHALL be deterministic: every list (components, sites, jurisdictions) is totally ordered, object keys
-are sorted, and no wall-clock timestamp is emitted — so two runs of the same version over the same tree
-produce byte-identical output.
+
+`--format sbom` SHALL emit deterministic, policy-independent JSON under
+`borderlint.ai-dataflow-sbom/1`, with tool version and KB date. Components SHALL list provider `id`,
+`name`, sorted jurisdictions, and call sites with `file`, `line`, `kind`, `evidence`, and
+`jurisdiction`, without verdicts. Lists and keys SHALL be ordered and timestamps omitted.
 
 #### Scenario: SBOM lists every detected flow under the envelope
 - **WHEN** `--format sbom` runs over a path with AI provider usage
@@ -235,15 +215,11 @@ produce byte-identical output.
 - **THEN** the two outputs are byte-identical, with every list totally ordered, object keys sorted, and no timestamp present
 
 ### Requirement: SBOM diff mode
-The CLI SHALL provide a `diff` command that takes two AI data-flow SBOM documents — a baseline and a
-current one — and reports, in human-readable and JSON form, the data flows added and removed between
-them. A flow is the pair (provider id, jurisdiction) for each jurisdiction in a component's
-`jurisdictions` list; provider identity is the component id, not its display name. The command defines
-its own exit status, independent of the policy-violation gate of `scan`: it SHALL exit 1 when the
-current SBOM introduces a flow to a non-`local` jurisdiction (including `unknown`) that is absent from
-the baseline, SHALL exit 0 otherwise (removed-only or `local`-only changes do not gate), and SHALL exit
-2 when an input is not a valid `borderlint.ai-dataflow-sbom/1` document. Removed flows SHALL be reported
-but SHALL NOT affect the exit status.
+
+`diff` SHALL report added and removed provider/jurisdiction pairs from each component's
+`jurisdictions` list in text and JSON. New non-`local` or `unknown` pairs SHALL exit 1; removed-only
+and local-only changes SHALL exit 0; invalid SBOMs SHALL exit 2. Component IDs SHALL define
+providers, removals SHALL NOT gate, and status SHALL be independent of `scan`.
 
 #### Scenario: A new cross-border flow gates the build
 - **WHEN** the current SBOM contains a (provider, jurisdiction) flow to a non-`local` jurisdiction absent from the baseline
@@ -270,14 +246,11 @@ but SHALL NOT affect the exit status.
 - **THEN** the command exits 2
 
 ### Requirement: Mermaid root node identifies the scanned codebase
-The Mermaid flow map's application (root) node SHALL be labelled with the scanned codebase's name and,
-when determinable, its version. The name SHALL be read from a PEP 621 `pyproject.toml` `[project]` table
-or a `package.json` at the scan root, falling back to the scan directory's name; the version SHALL be a
-git tag when one is available, else the version from the **same manifest that supplied the name**. When
-no name is determinable the node SHALL use a generic label. Resolution is best-effort: it reads only the
-scan root's manifests and a local `git` invocation, accesses no network, and SHALL NOT fail the scan if
-git is absent or returns no tag. The label SHALL be a single line, escaped like any other Mermaid label.
-Only the Mermaid root node is affected; other output formats are unchanged.
+
+The Mermaid root SHALL show codebase name and available version from the root PEP 621 or npm
+manifest, with directory-name and generic-label fallbacks and git-tag preference. Version SHALL come
+from the same manifest if no tag exists. Resolution SHALL be offline and best-effort, never fail
+scanning, and affect only the escaped single-line Mermaid root.
 
 #### Scenario: package.json names the root node
 - **WHEN** the scan root contains a `package.json` with name `acme-bot` and version `1.2.3` and is not a git repository
@@ -337,14 +310,11 @@ pass/fail verdict. Text output SHALL annotate observability providers as `(obser
 - **THEN** severity and exit status depend on the existing policy rules, not the provider category
 
 ### Requirement: Home location
-The report SHALL accept an optional `home_location` in the policy, expressed as a lowercase
-ccTLD/ISO-3166 country code or a recognised special token, identifying the entity's seat, and SHALL
-derive the home data-protection regime tag and cross-border arrangement reference(s) from the bundled
-regime map. The Greater Bay Area seats `hk`, `mo`, and `CN-GBA` map respectively to PDPO, Macao PDPA,
-and PIPL and select the GBA Standard Contract variant. A `home_location` with no entry in the bundled
-regime map SHALL derive no home regime tag and no home-derived arrangement reference, without failing
-the run. When `home_location` is absent, the report SHALL use a declared `home_regime` (`pdpo` or
-`pipl`) with its existing regime-tag and arrangement behaviour unchanged.
+
+Optional `home_location` SHALL accept a lowercase country code or special token and derive
+informational regime and arrangement context. `hk`, `mo`, and `CN-GBA` SHALL select their
+respective regimes and GBA variants. Unmapped locations SHALL derive none without failing; absent
+location SHALL preserve legacy `home_regime` behavior.
 
 #### Scenario: A Macao home location implies the Macao regime and contract
 - **WHEN** the policy declares `home_location` `mo` and a flagged flow resolves to `CN-GBA`
@@ -363,18 +333,10 @@ the run. When `home_location` is absent, the report SHALL use a declared `home_r
 - **THEN** no home regime tag and no home-derived arrangement reference are surfaced, and the run is not failed on account of the unmapped home location
 
 ### Requirement: Home jurisdiction coverage (APAC/EMEA)
-The bundled regime map SHALL include the following home jurisdictions, each resolving to the stated
-data-protection regime tag (where one applies) and surfacing the stated cross-border arrangement
-reference for a flagged cross-border flow, as informational context only (never adjudicated, never
-affecting the verdict or exit code):
 
-- `jp` → APPI; reference: APPI cross-border transfer (Art. 28)
-- `kr` → PIPA; reference: PIPA overseas transfer (Art. 28-8)
-- `sg` → PDPA (SG); reference: PDPA Transfer Limitation Obligation (s.26)
-- `au` → Privacy Act / APPs; reference: Australian Privacy Principle 8
-- `gb` (and its `uk` alias) → UK GDPR / DPA 2018; reference: UK international data transfer (IDTA / Addendum)
-- `eu` → no separate regime tag; reference: GDPR transfers (the existing `gdpr` arrangement). GDPR remains an arrangement reference, never a regime tag.
-- `my` → PDPA (MY); reference: Malaysia PDPA cross-border transfer (s.129)
+`jp`, `kr`, `sg`, `au`, `gb`/`uk`, and `my` SHALL map to APPI, PIPA, PDPA (SG), Privacy Act/APPs, UK
+GDPR/DPA 2018, and PDPA (MY), with the references in these scenarios. `eu` SHALL surface only the
+`gdpr` arrangement, never a regime tag. All context SHALL remain advisory and outside verdicts.
 
 #### Scenario: A Japan home location surfaces APPI
 - **WHEN** the policy declares `home_location` `jp` and a flagged flow resolves to a non-`jp` destination
@@ -401,14 +363,10 @@ affecting the verdict or exit code):
 - **THEN** the flow is tagged PDPO and PIPL and the report surfaces the GBA Standard Contract, exactly as before this change
 
 ### Requirement: Provenance in report output
-Every report format SHALL surface each flow's provenance bloc alongside residency and
-sovereignty, never replacing either: the text report SHALL include a provenance segment per
-provider line; the JSON report SHALL include a `provenance` field per finding; the Mermaid
-diagram SHALL reflect the provenance in the node label when it differs from the flow's
-sovereignty and is not `unknown` (identical blocs would only repeat the label, and `unknown`
-would add noise); the SARIF output SHALL include the
-provenance in the result message; the SBOM SHALL include a `provenances` list per component.
-The provenance reasons SHALL have human-readable descriptions in report output.
+
+Every format SHALL retain provenance alongside residency and sovereignty. Text, JSON, SARIF, and
+SBOM SHALL expose it directly; Mermaid SHALL show it only when known and different from sovereignty.
+Provenance reasons SHALL have human-readable descriptions.
 
 #### Scenario: Text report shows provenance
 - **WHEN** the text report renders a flow with provenance `cn`
@@ -450,13 +408,10 @@ render exactly as before.
 - **THEN** the report renders as before, with no empty organisation field
 
 ### Requirement: Evidence pack output format
-The system SHALL provide an `evidence` output format rendering a self-contained transfer-
-inventory document containing: an audit envelope; a per-flow inventory carrying the provider
-and its category, residency jurisdiction, sovereignty bloc, provenance bloc with the developer
-organisation and model identifier when known, applicable cross-border arrangement references,
-the verdict with its reasons, and the code locations; a register of every active waiver with
-its location and justification; and summary counts by verdict. Without a policy, the document
-SHALL render in inventory framing — flows and axes without verdicts.
+
+The `evidence` format SHALL render a self-contained inventory with an audit envelope, per-flow
+provider/category and all three dimensions, model details, arrangements, verdicts, locations, waiver
+register, and summary counts. Inventory mode SHALL omit verdicts.
 
 #### Scenario: The inventory carries all three axes and the org
 - **WHEN** the evidence pack renders a flow with residency `hk`, sovereignty `us`, provenance `cn`, and a bound model with a known developer organisation
@@ -471,12 +426,10 @@ SHALL render in inventory framing — flows and axes without verdicts.
 - **THEN** the document contains the envelope and the per-flow inventory without verdicts
 
 ### Requirement: Evidence audit envelope
-The evidence pack SHALL open with an audit envelope stating: the tool version, the last-
-reviewed dates of the bundled knowledge bases, the scan timestamp in UTC, the scanned path's
-resolved git commit, the policy file's SHA-256 digest, and the declared classification and home
-location. Each envelope field that cannot be resolved SHALL render as `unavailable` rather than
-being omitted. Envelope resolution SHALL perform no network access, and the timestamp SHALL
-honour `SOURCE_DATE_EPOCH` when set.
+
+The evidence envelope SHALL state tool version, KB review dates, UTC timestamp, resolved commit,
+policy SHA-256, classification, and home location. Unresolved fields SHALL be `unavailable`.
+Resolution SHALL use no network, and `SOURCE_DATE_EPOCH` SHALL control the timestamp when set.
 
 #### Scenario: The envelope pins the scan to a commit and a policy version
 - **WHEN** the scanned path is a git repository and a policy file is supplied
@@ -491,13 +444,11 @@ honour `SOURCE_DATE_EPOCH` when set.
 - **THEN** the two evidence packs are byte-identical
 
 ### Requirement: Regime-aligned evidence annex
-The evidence pack SHALL include a regime annex when the declared home location falls under a
-regime present in the bundled regime-expectations data, mapping the inventory to that regime's
-documented filing expectations with citations. Fields the static scan cannot determine SHALL
-render as explicitly marked org-supplied blanks, never fabricated values. Home locations
-outside the covered set SHALL receive the generic document with no annex. The expectations data
-SHALL be bundled, carry a last-reviewed date, and remain advisory — references, never
-adjudication of filing sufficiency.
+
+A covered home location SHALL add a cited annex mapping inventory to bundled regime expectations.
+Unknown static fields SHALL be explicit org-supplied blanks, never fabricated. Other locations SHALL
+receive the generic document. Expectations SHALL carry a review date and remain advisory, never
+adjudicate filing sufficiency.
 
 #### Scenario: A Hong Kong home base gets the PDPO annex
 - **WHEN** the policy declares `home_location` `hk` and the format is `evidence`
@@ -524,12 +475,10 @@ adjudication of filing sufficiency.
 - **THEN** the pack renders without a regime annex
 
 ### Requirement: HTML report format
-The CLI SHALL accept `--format html` on the scan command and emit a single, self-contained HTML
-document to stdout. The document SHALL fetch no external resource when opened (no scripts,
-stylesheets, fonts, or images loaded from a network), so that it renders fully when opened
-offline or in an air-gapped environment. All content derived from the scanned repository
-(file paths, evidence strings, model identifiers, waiver reasons) SHALL be HTML-escaped so that
-scanned source text cannot inject markup or script into the report.
+
+`--format html` SHALL emit one self-contained HTML document to stdout, with no external scripts,
+styles, fonts, or images, fully usable offline. Every repository-derived path, evidence string,
+model ID, and waiver reason SHALL be HTML-escaped to prevent markup or script injection.
 
 #### Scenario: HTML output requested
 - **WHEN** the user runs a scan with `--format html`
@@ -544,15 +493,11 @@ scanned source text cannot inject markup or script into the report.
 - **THEN** the report renders them as escaped text, not as markup
 
 ### Requirement: HTML report content
-The HTML report SHALL include: a metadata header stating the scanned path, the git commit of the
-scanned repository ("unavailable" when it cannot be resolved), the knowledge base's
-last-reviewed dates, and — when a policy is supplied — the policy file's SHA-256 digest and the
-declared classification; the findings grouped by residency jurisdiction, each flow showing its
-residency jurisdiction, sovereignty bloc, and provenance bloc together with its severity; and,
-when at least one waiver is present, a waiver register listing each waived flow with its recorded
-justification. In inventory mode (no policy) the report SHALL list flows and jurisdictions
-without verdict severities. Applicable regime tags and arrangement references SHALL be surfaced
-as in other report formats.
+
+HTML SHALL include scan metadata, unavailable-when-needed commit, KB dates, optional policy digest
+and classification; findings grouped by residency with sovereignty, provenance, and severity; and
+waivers when present. Inventory mode SHALL omit verdict severities. Regime tags and arrangements
+SHALL match other formats.
 
 #### Scenario: Findings are grouped by jurisdiction with all three axes
 - **WHEN** the HTML report is generated for a scan with findings in more than one jurisdiction

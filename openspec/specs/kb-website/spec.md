@@ -1,7 +1,7 @@
 # kb-website Specification
 
 ## Purpose
-TBD - created by archiving change add-kb-website. Update Purpose after archive.
+A published, browsable knowledge-base website with provider details and source citations.
 ## Requirements
 ### Requirement: Site generation from the bundled knowledge base
 The project SHALL provide a generator that renders the bundled knowledge base into a static
@@ -19,12 +19,10 @@ state the KB's last-reviewed dates and link back to the repository.
 - **THEN** the provider's page reflects the new entry without any other edit
 
 ### Requirement: Provider page content
-Each provider page SHALL state the provider's name, its category when the KB records one, its
-residency jurisdiction(s) — including an explicit note when residency is region-dependent or
-unknown — its sovereignty bloc (including region-level overrides for ring-fenced subsidiaries),
-its known endpoint hosts and all recorded package names per language (Python `sdks`, npm,
-JVM `jvm`, .NET `dotnet`), labeled by language, the data-protection regime names applicable to its
-jurisdictions, and the applicable cross-border arrangement references rendered as hyperlinks.
+
+Each provider page SHALL show its name, category, residency and region caveats, sovereignty and
+overrides, endpoints, Python `sdks`, npm, JVM `jvm`, .NET `dotnet`, applicable regime names, and
+hyperlinked arrangement references. Unknown or region-dependent residency SHALL be explicit.
 
 #### Scenario: A mapped provider renders all governance facts
 - **WHEN** the page for a provider with a resolved jurisdiction and sovereignty bloc is generated

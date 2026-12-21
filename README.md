@@ -72,7 +72,7 @@ and provenance `cn`. Self-hosted Qwen has residency `local`, sovereignty `local`
 `cn`. See the [policy guide](docs/user-guide.md#residency-sovereignty-and-provenance-policies) for
 all three rule sets and their activation conditions.
 
-Browse the [knowledge-base website](https://iolairus.github.io/borderlint/) for 145 providers,
+Browse the [knowledge-base website](https://iolairus.github.io/borderlint/) for 147 providers,
 model developers, curated data practices, and legal references.
 
 ## Write a policy
@@ -118,7 +118,7 @@ for GitLab CI, Jenkins, pre-commit, Claude Code, and Cursor.
 | Languages | Python AST; TypeScript/JavaScript imports and `require`; Java/Kotlin imports; C# `using` directives; source and configuration endpoint references |
 | SDK ecosystems | Official OpenAI, Anthropic, Bedrock, Vertex, Azure, LangChain4j, Spring AI, Semantic Kernel, Microsoft.Extensions.AI, and Vercel AI SDK packages |
 | Flow types | Model providers, managed vector stores, aggregators and routers, image/video/speech services, observability endpoints, MCP servers, and agent tools |
-| Providers | 145 bundled providers across Western, Chinese, and other blocs, with regional endpoint handling for AWS, Azure, GCP Vertex, Aliyun, and Huawei |
+| Providers | 147 bundled providers across Western, Chinese, and other blocs, with regional endpoint handling for AWS, Azure, GCP Vertex, Aliyun, and Huawei |
 | Jurisdictions | Country codes, `CN-GBA`, `GBA`, `local`, and `unknown`; `uk` as an alias for `gb` |
 | Policy | Data-class allow-lists, provider allow/deny rules, configurable failures, unknown handling, inline waivers, and optional sovereignty and provenance blocks |
 | Legal context | Regime tags and transfer references for supported home locations, plus cited HKMA, MAS, PCPD, and OAIC starter profiles |

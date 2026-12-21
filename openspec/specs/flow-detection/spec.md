@@ -1,7 +1,8 @@
 # flow-detection Specification
 
 ## Purpose
-TBD - created by archiving change mvp-residency-scanner. Update Purpose after archive.
+Static detection of AI SDKs, endpoints, model references, agent tools, and observability flows in
+source and configuration.
 ## Requirements
 ### Requirement: Detect AI provider SDK usage
 The system SHALL detect usage of known AI provider SDKs in a scanned codebase and record each as a
@@ -24,12 +25,10 @@ configuration/text files, and record each as a detection identifying the provide
 - **THEN** a detection is recorded identifying that provider
 
 ### Requirement: Exclude non-source locations
-The system SHALL exclude version-control, dependency, and build directories from scanning so that
-vendored or generated code does not produce detections: name-based exclusions (`.git`,
-`node_modules`, `__pycache__`, `.venv`, `venv`, `site-packages`, cache and build output) and
-marker-based exclusions — any directory containing a `pyvenv.cfg` file or a `conda-meta`
-subdirectory SHALL be skipped as a whole subtree, regardless of the directory's name.
-Application code outside such directories SHALL be scanned as usual.
+
+Scanning SHALL exclude `.git`, `node_modules`, `__pycache__`, `.venv`, `venv`, `site-packages`,
+cache and build outputs, and every subtree containing `pyvenv.cfg` or `conda-meta`, regardless of
+directory name. Other application code SHALL scan normally.
 
 #### Scenario: Match inside an excluded directory
 - **WHEN** a provider endpoint host appears in an excluded directory (for example `node_modules`)
@@ -102,16 +101,11 @@ litellm, langchain) in any supported language and record each as a flow.
 - **THEN** a detection is recorded for that aggregator
 
 ### Requirement: Detect AI endpoints declared in configuration
-The system SHALL detect endpoints referenced by known AI-endpoint configuration keys (for example
-`base_url`, `api_base`, `azure_endpoint`, `openai_api_base`, `endpoint`) in YAML, JSON, and TOML
-files, and record each as a detection. The system SHALL also detect env-style keys —
-underscore-segmented names, matched case-insensitively, whose final segment is `URL`,
-`ENDPOINT`, `BASE`, or `HOST` and where some whole segment is an AI stem from a curated list —
-in any scanned file, including `.env` files and settings-module assignments. Keys with no
-AI-stem segment SHALL NOT be flagged. A captured value SHALL be treated as an endpoint only
-when it is host-shaped, loopback, or carries an explicit URL scheme — a scheme-bearing value
-MAY have a single-label host (a compose service name) and resolves as a custom endpoint; a
-capture containing code-call punctuation (an environment getter) SHALL NOT be flagged.
+
+Known AI keys in YAML, JSON, and TOML and case-insensitive env-style keys with an AI-stem segment
+and final `URL`, `ENDPOINT`, `BASE`, or `HOST` SHALL produce detections. Values SHALL be
+host-shaped, loopback, or scheme-bearing; only scheme-bearing single-label service names MAY be
+custom endpoints. Non-AI keys and environment getters SHALL NOT match.
 
 #### Scenario: Custom endpoint in a YAML config
 - **WHEN** a YAML file contains `base_url: https://llm.acme.cn/v1`
@@ -171,16 +165,11 @@ justification with every flow detected on that line.
 - **THEN** every flow detected on that line is associated with the waiver
 
 ### Requirement: Detect OpenAI-compatible API calls
-The system SHALL detect an OpenAI-compatible API call in any supported source language by its
-request-path signature — `/v1/chat/completions`, `/v1/completions`, `/v1/responses`, or
-`/v1/embeddings` — even when the host is supplied at runtime, and record a detection. The system SHALL
-resolve the jurisdiction from a static host in the **same string literal** (a single quoted or
-template-literal token on one source line) as the path: a loopback host as `local`, and a known
-provider host to that provider's jurisdiction. When the host is dynamic (a variable or interpolation),
-supplied outside that literal, or absent (a relative path), the system SHALL record the
-`custom_endpoint` pseudo-provider with jurisdiction `unknown`. The system SHALL NOT flag a `/v1/` path
-outside this signature, and SHALL NOT record a duplicate detection for a flow already detected on the
-same line — at most one detection per provider and jurisdiction per line.
+
+Supported source languages SHALL detect `/v1/chat/completions`, `/v1/completions`, `/v1/responses`
+, and `/v1/embeddings`. A static host in the same one-line literal SHALL resolve normally; dynamic,
+external, or absent hosts SHALL be `custom_endpoint`/`unknown`. Other paths and duplicate same-line
+flows SHALL NOT be recorded.
 
 #### Scenario: Call to a runtime-configured endpoint is unknown
 - **WHEN** source contains `fetch(`${LLAMA_URL}/v1/chat/completions`)` with a host supplied at runtime
@@ -254,17 +243,11 @@ substrings that merely resemble model names.
 - **THEN** no `model_reference` detection is recorded
 
 ### Requirement: Model references bind to same-file provider detections
-A `model_reference` detection SHALL bind to an eligible provider detection in the same file when the
-file's matched model references resolve to exactly one distinct provenance bloc, assigning that
-bloc to the flow; when several same-bloc references bind, the first matched reference's
-identifier SHALL be recorded as the flow's model identifier, representing its siblings. When a
-file's model references resolve to more than one distinct bloc, binding would be ambiguous: no
-binding SHALL occur and each reference SHALL stand alone. A `model_reference` with no eligible provider
-detection in its file SHALL stand alone as its own finding. Binding SHALL NOT cross file
-boundaries. Model references SHALL NOT bind to detections of kind `agent_tool_endpoint` or
-`observability_endpoint`, nor to detections whose provider KB category is `observability`. Those
-detections SHALL retain provenance `unknown`; when only ineligible detections occur in the file,
-each reference SHALL stand alone.
+
+Model references SHALL bind only within their file and only when all matched references share one
+provenance bloc; the first identifier SHALL represent bound siblings. Ambiguous, provider-less,
+agent-tool, and observability cases SHALL stand alone or retain `unknown`. Binding SHALL NOT cross
+files.
 
 #### Scenario: Model reference in the same file as a provider flow
 - **WHEN** a file contains both a provider detection and a matching model reference
@@ -416,7 +399,12 @@ The detection surface SHALL include MCP configuration files, producing detection
 
 
 ### Requirement: Detect explicitly declared agent-tool endpoints
-The scanner SHALL recognise curated configuration keys that explicitly declare an MCP or agent-tool endpoint in scanned source and configuration files, and SHALL record each declaration as an `agent_tool_endpoint` detection. The recognised forms SHALL include MCP-specific and agent-tool-specific snake_case, environment-style, and camelCase keys. The scanner SHALL NOT create this detection kind for arbitrary URLs or keys without explicit MCP/agent-tool context. Known hosts SHALL resolve through the provider KB, loopback hosts SHALL resolve to `local`, and unmapped or runtime-templated destinations SHALL resolve to `unknown`. Evidence SHALL identify the declaration key and only a sanitized host or runtime-resolved marker; it SHALL NOT retain URL userinfo, paths, query strings, fragments, headers, or complete assignment values. An explicit detection SHALL take precedence over a generic endpoint detection for the same declaration. These detections SHALL use the existing policy, waiver, reporting, and exit-code paths without a new CLI option.
+
+Curated MCP/agent-tool keys SHALL produce `agent_tool_endpoint` detections; arbitrary URLs SHALL
+NOT. Known, loopback, and unresolved destinations SHALL resolve normally. Evidence SHALL contain
+only the key and sanitized host or runtime marker, never credentials, paths, queries, headers, or
+full values. Explicit detections SHALL override generic duplicates and reuse existing policy and
+reporting paths.
 
 #### Scenario: Unknown MCP destination in environment config
 - **WHEN** a `.env` file contains `MCP_SERVER_URL=https://mcp.example.com/sse`
@@ -464,7 +452,13 @@ The scanner SHALL recognise curated configuration keys that explicitly declare a
 
 
 ### Requirement: Detect Langfuse and LangSmith observability flows
-The scanner SHALL detect curated Langfuse and LangSmith SDK imports and documented hosted endpoint references, with provider category `observability` and default jurisdiction `unknown`. The Langfuse JS/TS package set SHALL comprise `@langfuse/tracing`, `@langfuse/otel`, `@langfuse/openai`, `@langfuse/langchain`, `@langfuse/vercel-ai-sdk`, and deprecated `langfuse`, `langfuse-core`, `langfuse-node`, `langfuse-langchain`, and `langfuse-vercel`; other Langfuse scope packages SHALL NOT match. The scanner SHALL recognise exactly `LANGFUSE_BASE_URL`, `LANGFUSE_HOST`, `LANGFUSE_BASEURL`, `LANGFUSE_OTEL_HOST`, `LANGSMITH_ENDPOINT`, and `LANGCHAIN_ENDPOINT` as explicit observability destination declarations, emitting kind `observability_endpoint`. Matching SHALL use these raw key spellings case-sensitively; camelCase and other case variants SHALL NOT match. Known hosts SHALL resolve through the provider KB, loopback to `local`, and unmapped or runtime-resolved destinations to `custom_endpoint`/`unknown`. Evidence and declaration-scoped duplicate suppression SHALL follow the existing agent-tool endpoint rules. No API key, tracing-enablement variable, generic OpenTelemetry declaration, arbitrary URL, or undocumented destination key SHALL independently create this detection kind. Findings SHALL represent potential or configured telemetry, never proof of transmission or payload contents.
+
+Curated SDKs/endpoints SHALL produce observability detections. Only listed Langfuse packages and
+case-sensitive `LANGFUSE_BASE_URL`, `LANGFUSE_HOST`, `LANGFUSE_BASEURL`,
+`LANGFUSE_OTEL_HOST`, `LANGSMITH_ENDPOINT`, and `LANGCHAIN_ENDPOINT` SHALL match. Unmapped/runtime
+destinations SHALL be `custom_endpoint`/`unknown`; agent-tool evidence rules apply. Other keys,
+credentials, and generic telemetry SHALL NOT independently detect telemetry; findings SHALL NOT
+prove transmission or payload contents.
 
 #### Scenario: Python observability SDK import
 - **WHEN** a Python file contains `import langfuse` or `import langsmith`

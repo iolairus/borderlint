@@ -1,17 +1,13 @@
 # regulator-profiles Specification
 
 ## Purpose
-TBD - created by archiving change regulator-policy-profiles. Update Purpose after archive.
+Cited regulator-aligned starter policy profiles and home-location defaults.
 ## Requirements
 ### Requirement: Bundled cited profiles
-The system SHALL bundle a set of regulator profiles keyed by profile id, where each profile
-records: the supported seat(s) it applies to, the regulator's name, a guidance citation
-consisting of a URL and retrieval date, default classification allow-lists mapping each
-handled class to jurisdiction tokens from the recognised vocabulary, and optional free-text
-notes. Every profile SHALL carry an ISO-8601 `reviewed` date, every allow-list token
-SHALL be validated against the existing jurisdiction vocabulary at load time, and the file
-SHALL carry a top-level ISO-8601 `updated` date so the bundled knowledge base participates
-in the scheduled staleness check.
+
+Each bundled profile SHALL record supported seats, regulator, cited guidance, classification
+allow-lists, optional notes, and ISO `reviewed` date. Tokens SHALL be validated at load time, and
+top-level `updated` SHALL support staleness checks.
 
 #### Scenario: A complete profile loads
 - **WHEN** the bundled profiles are loaded and one carries seat, regulator, citation, defaults, and review date
@@ -75,12 +71,10 @@ sufficiency; the disclaimer SHALL appear in the wizard output whenever a profile
 
 ### Requirement: HKMA profile follows current superseding guidance
 
-The HKMA profile SHALL cite the 15 October 2026 Supervisory Guidance for Responsible Adoption of
-Artificial Intelligence rather than the superseded 2019 High-level Principles. Every handled class
-SHALL start with only `hk`; the former `CN-GBA` non-PII seed and its incorrect GBA Standard
-Contract rationale SHALL be removed. Notes SHALL describe onshore defaults as conservative,
-operator-editable product policy rather than a regulatory localisation mandate, and SHALL NOT use
-the obsolete Sandbox rationale or the Korean `PIPC` regulator name.
+HKMA SHALL cite the 15 October 2026 responsible-AI guidance, not the superseded 2019 High-level
+Principles, and start every class with only `hk`. It SHALL remove the former GBA seed and rationale.
+Notes SHALL describe conservative editable policy, not localisation mandates, obsolete Sandbox
+reasoning, or Korean PIPC naming.
 
 #### Scenario: HKMA seeds only Hong Kong after review
 - **WHEN** init uses the `hkma` profile for non-PII, employee-PII, or customer-PII data
@@ -106,9 +100,11 @@ Guidelines are already effective.
 
 ### Requirement: PCPD and OAIC APAC starter profiles
 
-The bundled profiles SHALL include `pcpd` for Hong Kong and `oaic` for Australia. Each profile SHALL cite current primary regulator guidance, carry retrieval and review dates, and start `non-pii`, `employee-pii`, and `customer-pii` with only its respective home jurisdiction (`hk` or `au`). Notes SHALL describe these as conservative, operator-editable product-policy choices and MUST NOT claim that the cited guidance imposes an onshore-only requirement.
-
-The PCPD profile SHALL cite the Hong Kong Privacy Commissioner's official cross-border transfer or recommended model contractual clauses guidance. The OAIC profile SHALL cite the current official Australian Privacy Principle 8 cross-border disclosure guidance. Both profiles SHALL use the existing profile schema, validation, provenance output, and disclaimer behaviour without runtime fetching.
+`pcpd` SHALL cite official Hong Kong cross-border or model-contractual-clauses guidance; `oaic`
+SHALL cite current APP 8 cross-border disclosure guidance. `non-pii`, `employee-pii`, and
+`customer-pii` SHALL start with only `hk` or `au`, respectively. Conservative, operator-editable
+notes SHALL avoid onshore-mandate claims; both SHALL reuse existing schema, validation, provenance,
+and disclaimers without fetching.
 
 #### Scenario: Additional profiles load with valid provenance
 - **WHEN** the bundled regulator profiles are loaded

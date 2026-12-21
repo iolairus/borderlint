@@ -6,7 +6,12 @@ Compiling the provider KB and residency policy into a Suricata TLS-SNI alert rul
 
 
 ### Requirement: Suricata ruleset from KB and policy
-The system SHALL provide a `suricata` output format that emits a Suricata ruleset derived from the provider KB and the residency policy, independent of scan findings. Rule selection SHALL be per endpoint host, using each host's resolvable jurisdiction — the per-host jurisdiction recorded in the KB endpoint table (an `endpoint_jurisdictions` override where present, else the provider default). With a policy and classification, a host SHALL produce an `alert` rule when its resolvable jurisdiction is not in the allowed set — the policy's allow-list for the active classification after alias expansion (`uk` → `gb`, `GBA` → `hk` + `CN-GBA`); a host whose jurisdiction is in the allowed set SHALL produce no rule. A host whose resolvable jurisdiction is `unknown` therefore alerts unless the policy allows `unknown`. Hosts of a provider with a region scheme SHALL always produce an alert rule regardless of policy (a static host pattern cannot express a per-region allow-list). Without a policy, every KB endpoint host SHALL produce an alert rule.
+
+The `suricata` export SHALL alert per KB host independently of findings, using
+`endpoint_jurisdictions` overrides before provider defaults. Policy mode SHALL alert on disallowed
+jurisdictions after `uk` →`gb` and `GBA` →`hk`+`CN-GBA` expansion; region-scheme hosts SHALL always
+alert; without policy every host SHALL alert. Allowed hosts SHALL emit none, and `unknown` SHALL
+alert unless allowed.
 
 #### Scenario: A disallowed host becomes an alert rule
 - **WHEN** the policy allows only `hk` for the classification and the KB maps `api.deepseek.com` to jurisdiction `cn`
