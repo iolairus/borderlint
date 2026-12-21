@@ -375,6 +375,11 @@ Hosts SHALL map: `cloud.langfuse.com` →`ie`; `us.cloud.langfuse.com`/`hipaa.cl
 `apac.api.smith.langchain.com`/`australia-southeast1.p.api.smith.langchain.com` →`au`. SDK/uncurated
 SHALL be `unknown`; primary trace data only.
 
+#### Scenario: Residency does not locate auxiliary service data
+- **WHEN** a hosted observability destination resolves to a curated jurisdiction
+- **THEN** that value describes only primary trace/application-data residency and asserts no
+  location for backups, authentication, billing, support, or subprocessed copies
+
 #### Scenario: Langfuse EU cloud resolves to Ireland
 - **WHEN** a flow references `cloud.langfuse.com`
 - **THEN** its residency is `ie`, not the broader sovereignty token `eu`

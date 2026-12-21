@@ -695,6 +695,18 @@ Real-ESRGAN, Isaac, PlayAI, Pruna derivatives, QuiverAI, Recraft, Resemble, Sync
 Nace Max. Owner qualification SHALL remain except approved distinctive bare stems; derivative labels
 SHALL name base and post-trainer/optimizer.
 
+#### Scenario: Wave-11 family assignments remain explicit
+- **WHEN** the source-backed wave-11 family patterns are evaluated
+- **THEN** OpenAI CSAM resolves to OpenAI/`us`; TypeSafe Jev to TypeSafe AI/`us`; Alibaba Wan to
+  Alibaba/`cn`; Bria to Bria/`il`; ElevenLabs to ElevenLabs/`us`; HeyGen Avatar to HeyGen/`us`;
+  Ideogram to Ideogram AI/`ca`; Inworld to Inworld/`us`; Kuaishou Kling to Kuaishou/`cn`;
+  Lightricks LTX to Lightricks/`il`; Luma Photon to Luma/`us`; Real-ESRGAN to Real-ESRGAN/`cn`;
+  Isaac to Alibaba/`cn` by Qwen inheritance; PlayAI to PlayAI/`us`; QuiverAI to QuiverAI/`ca`;
+  Recraft to Recraft/`us`; Resemble AI to Resemble AI/`us`; Sync Labs to Sync Labs/`us`; and Nace's
+  pinned open Max v1 to Nace/`cn`
+- **AND** Pruna's disclosed FLUX, HiDream, Wan, and LTX derivatives resolve respectively to
+  Black Forest Labs/`eu`, HiDream/`cn`, Alibaba/`cn`, and Lightricks/`il`, naming Pruna in each
+
 #### Scenario: Named model variants share their family provenance
 - **WHEN** references include `replicate/ideogram-ai/ideogram-v3-turbo`,
   `replicate/wan-video/wan-2.7-videoedit`, `replicate/lightricks/ltx-2.3-pro`,
@@ -765,6 +777,16 @@ The 41 attributable wave-12 IDs SHALL use design D2's exact anchors, organisatio
 the enumerated Gnani, Gradium, Vispark, Jina, Cohere, Respan, Baseten, Ideogram, Juggernaut, Sarvam,
 Cartesia, Liquid, Adept, Google, Kev, Tev1, Kokoro, and Zyphra families. Broad stems and multi-model
 defaults SHALL NOT be added; fine-tune labels SHALL name base and post-trainer.
+
+#### Scenario: Wave-12 family assignments remain explicit
+- **WHEN** the 41 attributable IDs are evaluated through their owner/version-qualified anchors
+- **THEN** Gnani Prisma resolves to Gnani/`in`; Gradium TTS to Gradium/`eu`; Vispark Vision to
+  Vispark/`in`; Cohere Tiny Aya and North to Cohere/`ca`; Respan Span to Respan/`us`; Sarvam-105B
+  to Sarvam/`in`; Cartesia Sonic to Cartesia/`us`; Liquid d1 to Liquid/`us`; Adept Fuyu to
+  Adept/`us`; Google Genie to Google/`us`; and Zyphra Zamba2 to Zyphra/`us`
+- **AND** Jina v5 text/omni small and nano retain `cn` and `eu` base provenance; Baseten Bison and
+  Groundhog inherit Gemma/`us`; Ideogram remains `ca`; Juggernaut Flux inherits FLUX/`eu`; Kev and
+  Tev1 inherit Qwen/`cn`; and Kokoro inherits StyleTTS2/`us`, with post-trainers named
 
 #### Scenario: Mixed Jina backbones retain distinct provenance
 - **WHEN** the four Jina v5 text/omni small/nano base ids and task-suffixed variants are matched
@@ -940,6 +962,11 @@ provider defaults.
 - **WHEN** references `timbre-v2.5`, `timbre-v3.0`, `gnani/timbre-v2.5`, and
   `gnani/timbre-v3.0` are matched or evaluated by the coverage check
 - **THEN** each resolves to Gnani AI/`in`
+
+#### Scenario: All 12 Zoom Scribe language forms resolve
+- **WHEN** the Arabic, German, English, English Pro, Spanish, French, Italian, Japanese, Korean,
+  multilingual, Portuguese, and Chinese Scribe IDs are evaluated
+- **THEN** each resolves to Zoom Communications/`us`
 
 #### Scenario: Zoom Scribe and Whisper retain their respective developers
 

@@ -199,6 +199,20 @@ Azure OpenAI, Gemini, Moonshot, NVIDIA NIM, OpenAI, and Xiaomi corrections enume
 scenarios. DeepSeek SHALL remain covered by the CN requirement and be the wave's only date-only
 review.
 
+#### Scenario: Provider-specific policy corrections retain their exact scopes
+- **WHEN** the refreshed DashScope, Anthropic, Azure OpenAI, and Gemini entries are loaded
+- **THEN** DashScope retains training `no` without its unsupported deletion promise; Anthropic
+  cites its DPA-identified subprocessor URL; Azure OpenAI records the Modified Abuse Monitoring
+  cutoff; and Gemini retains Paid Service training `no` while correcting unpaid/paid retention
+  and subprocessors
+
+#### Scenario: Endpoint, deployment, and regional distinctions remain explicit
+- **WHEN** the refreshed Moonshot, NVIDIA NIM, OpenAI, and Xiaomi MiMo entries are loaded
+- **THEN** Moonshot retains its enterprise exclusions alongside ZDR; NVIDIA NIM records
+  session/fine-tuning retention and the production/self-hosted boundary; OpenAI corrects
+  endpoint-specific retention and its subprocessor locator; and Xiaomi retains international
+  training `no` while adding Team and regional-service facts
+
 #### Scenario: Null training values change only with direct evidence
 - **WHEN** the refreshed AWS Bedrock and NVIDIA NIM entries are loaded
 - **THEN** their training defaults are respectively `no` and hosted-trial `yes`, each citing the
