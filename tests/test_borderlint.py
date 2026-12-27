@@ -3616,10 +3616,10 @@ def test_wave7_drift_suffix_walk_covers_namespaced_forms():
 # --- October 2026 drift resolution, wave 8 --------------------------------------
 
 def test_wave8_opencode_go_provider_resolves():
-    # multi-vendor subscription gateway on the shared opencode.ai host (design D1)
+    # Wave 17 narrowed the shared host to Go's distinct API path and multi-region residency.
     kb2 = load_kb()
-    m = kb2.match_endpoint("opencode.ai")
-    assert m is not None and m[0] == "opencode_go" and m[2] == "us"
+    m = kb2.match_endpoint("opencode.ai/inference/go/openai/v1/chat/completions")
+    assert m is not None and m[0] == "opencode_go" and m[2] == "unknown"
     assert kb2.category("opencode_go") == "aggregator"
     assert kb2.default_sovereignty("opencode_go") == "us"
 
@@ -4565,7 +4565,7 @@ def test_observability_existing_renderers_and_schemas_end_to_end(tmp_path, capsy
 
 
 def test_observability_kb_notes_and_drift_exemptions():
-    assert kb.updated == "2026-12-21" and kb.sovereignty_updated == "2026-12-21"
+    assert kb.updated == "2026-12-27" and kb.sovereignty_updated == "2026-12-27"
     lf = kb.by_id["langfuse"]
     assert "Postgres backups" in lf["note"] and "DPA" in lf["note"]
     assert "ClickHouse" in lf["sovereignty_override_note"]
@@ -4886,7 +4886,7 @@ def test_wave12_refreshed_data_practices_have_current_provider_citations():
 
 
 def test_wave12_kb_and_regulator_review_dates_and_defaults():
-    assert kb.provenance_updated == "2026-12-21"
+    assert kb.provenance_updated == "2026-12-27"
     with open("borderlint/data/data_practices.json", encoding="utf-8") as fh:
         assert json.load(fh)["updated"] == "2026-11-23"
     with open("borderlint/data/regulator_profiles.json", encoding="utf-8") as fh:
@@ -4929,7 +4929,7 @@ def test_wave13_provider_route_aliases():
     ) == ["newvendor"]
     ids = [p["id"] for p in provider_doc["providers"]]
     assert "huawei_maas" not in ids and "perplexity_orchestrator" not in ids
-    assert provider_doc["updated"] == "2026-12-21"
+    assert provider_doc["updated"] == "2026-12-27"
     note = kb.by_id["perplexity"]["note"]
     assert "multi-vendor Orchestrator" in note and "remain unknown" in note
 
@@ -5108,7 +5108,7 @@ def test_wave13_bytedance_volcengine_catalog_is_covered():
     models = [(f"volcengine/{model_id}", "volcengine")
               for model_id in _WAVE13_SEEDREAM_MODELS]
     assert kd.model_coverage_gap(models, kb) == []
-    assert kb.provenance_updated == "2026-12-21"
+    assert kb.provenance_updated == "2026-12-27"
     assert kb.default_provenance("volcengine") == "unknown"
 
 
@@ -5152,9 +5152,9 @@ def test_wave13_orchestrator_api_form_open_weight_models(model_id, org):
 def test_wave14_provider_entries_endpoints_sdks_and_dates():
     with open("borderlint/data/providers.json", encoding="utf-8") as fh:
         provider_doc = json.load(fh)
-    assert provider_doc["updated"] == "2026-12-21"
-    assert kb.sovereignty_updated == "2026-12-21"
-    assert len(provider_doc["providers"]) == 147
+    assert provider_doc["updated"] == "2026-12-27"
+    assert kb.sovereignty_updated == "2026-12-27"
+    assert len(provider_doc["providers"]) == 152
 
     expected = {
         "lyceum": ("inference", "eu", "eu"),
@@ -5283,7 +5283,7 @@ def test_wave14_jina_lineage_and_generic_near_misses():
     for model_id in ("jina-reranker-m0", "jina-reranker-v3", "jina-reranker-v3.5"):
         assert kb.match_model(model_id) == (model_id, "cn", "Alibaba (Jina AI post-train)")
     assert kb.default_provenance("jina_ai") == "eu"
-    assert kb.provenance_updated == "2026-12-21"
+    assert kb.provenance_updated == "2026-12-27"
 
     for model_id in ("whisper", "whispering-pines", "amazon.ergo", "timbre", "zoom-scribe"):
         assert kb.match_model(model_id) is None, model_id
@@ -5311,7 +5311,7 @@ def test_wave15_subq_savant_routes():
     assert kd.model_coverage_gap([(upstream, "opencode_go")], kb) == []
     for model_id in ("subq-savant-1.4", "subq-savant-2.0"):
         assert kb.match_model(model_id) == (model_id, "us", "Subquadratic")
-    assert kb.provenance_updated == "2026-12-21"
+    assert kb.provenance_updated == "2026-12-27"
 
 
 def test_wave15_boundaries_and_no_new_defaults_or_residue():
@@ -5327,7 +5327,7 @@ def test_wave15_boundaries_and_no_new_defaults_or_residue():
         assert pattern not in provenance["patterns"]
     for provider_id in ("perplexity", "opencode_go"):
         assert provider_id not in provenance["provider_defaults"]
-    assert len(kb.by_id) == 147
+    assert len(kb.by_id) == 152
 
     with open("scripts/kb_drift_aliases.json", encoding="utf-8") as fh:
         residue = json.load(fh)["residue"]
@@ -5343,9 +5343,9 @@ def test_wave15_boundaries_and_no_new_defaults_or_residue():
 def test_wave16_provider_endpoints_residency_sovereignty_and_counts():
     with open("borderlint/data/providers.json", encoding="utf-8") as fh:
         provider_doc = json.load(fh)
-    assert provider_doc["updated"] == "2026-12-21"
-    assert kb.sovereignty_updated == "2026-12-21"
-    assert len(provider_doc["providers"]) == len(kb.by_id) == 147
+    assert provider_doc["updated"] == "2026-12-27"
+    assert kb.sovereignty_updated == "2026-12-27"
+    assert len(provider_doc["providers"]) == len(kb.by_id) == 152
 
     hosts = {
         "claude.googleapis.com": "anthropic_google_cloud",
@@ -5415,7 +5415,7 @@ def test_wave16_first_party_defaults_and_pattern_boundaries():
     assert kb.default_provenance("vertex_ai") == "unknown"
     assert kb.default_provenance("replicate") == "unknown"
     assert kb.default_provenance("zoom_ai") == "unknown"
-    assert kb.provenance_updated == "2026-12-21"
+    assert kb.provenance_updated == "2026-12-27"
 
     with open("borderlint/data/provenance.json", encoding="utf-8") as fh:
         provenance = json.load(fh)
@@ -5445,6 +5445,206 @@ def test_wave16_zoom_voice_agent_exact_residue_and_future_boundaries():
     assert kd.split_residue(future, residue)[0] == future
     assert {key for key in residue if "voice-agent" in key} == set(current)
     assert not any("voice-agent" in key or key == "zoom_ai/" for key in patterns)
+
+
+# --- December 2026 drift resolution, wave 17 -----------------------------------
+
+
+def test_wave17_standalone_provider_endpoints_residency_and_sovereignty():
+    with open("borderlint/data/providers.json", encoding="utf-8") as fh:
+        provider_doc = json.load(fh)
+    assert provider_doc["updated"] == "2026-12-27"
+    assert kb.sovereignty_updated == "2026-12-27"
+
+    urls = {
+        "https://api.inference.wandb.ai/v1/chat/completions":
+            ("coreweave", "unknown", "us"),
+        "https://api.cysuo.com/v1/chat/completions": ("cysuo", "unknown", "cn"),
+        "https://eevo.io/api/v1/systemone": ("eevo", "unknown", "eu"),
+        "https://eu.eevo.io/api/v1/pii/mask": ("eevo", "eu", "eu"),
+        "https://oathbreaker.ai/v1/chat/completions": ("oathbreaker", "unknown", "us"),
+    }
+    src = "".join(f'URL_{i} = "{url}"\n' for i, url in enumerate(urls))
+    hits = _resolve_sovereignty(_scan_py("wave17.py", src, kb), kb)
+    assert len(hits) == len(urls)
+    for detection, url in zip(hits, urls):
+        assert (detection.provider_id, detection.jurisdiction, detection.sovereignty) == urls[url]
+    assert kb.category("cysuo") == "aggregator"
+
+
+def test_wave17_route_alias_and_cysuo_sdk_boundary():
+    kd = _drift()
+    with open("scripts/kb_drift_aliases.json", encoding="utf-8") as fh:
+        suppression = json.load(fh)
+    assert suppression["aliases"]["ollama_chat"] == "ollama"
+    assert kd.coverage_gap({"ollama_chat"}, kd.known_providers({"providers": list(kb.by_id.values())}), suppression) == []
+    assert "ollama_chat" not in kb.by_id
+    assert kb.default_jurisdiction("ollama") == "local"
+    assert kb.default_sovereignty("ollama") == "local"
+
+    js = _scan_js("wave17_sdk.ts", 'import { Cysuo } from "pi-provider-cysuo";\n', kb)
+    assert [d.provider_id for d in js] == ["cysuo"]
+    assert kb.by_id["cysuo"]["sdks"] == []
+    assert kb.by_id["cysuo"].get("jvm", []) == []
+    assert kb.by_id["cysuo"].get("dotnet", []) == []
+    assert "2026-12-27" in suppression["sdk_exempt"]["cysuo"]
+    assert kd.sdk_coverage_gaps(list(kb.by_id.values()), suppression) == []
+
+
+def test_wave17_opencode_paths_counts_and_documentation():
+    console = "https://opencode.ai/inference/openai/v1/responses"
+    go = "https://opencode.ai/inference/go/openai/v1/chat/completions"
+    assert kb.match_endpoint(console) == ("opencode", "opencode.ai/inference/", "unknown")
+    assert kb.match_endpoint(go) == ("opencode_go", "opencode.ai/inference/go", "unknown")
+    for pid in ("opencode", "opencode_go"):
+        assert kb.category(pid) == "aggregator"
+        assert kb.default_jurisdiction(pid) == "unknown"
+        assert kb.default_sovereignty(pid) == "us"
+    assert kb.match_endpoint("https://opencode.ai/docs/console/models/") is None
+    assert _scan_py("wave17_docs.py", 'DOC = "https://opencode.ai/docs/console/models/"\n', kb) == []
+
+    with open("borderlint/data/providers.json", encoding="utf-8") as fh:
+        provider_doc = json.load(fh)
+    assert len(provider_doc["providers"]) == len(kb.by_id) == 152
+    with open("README.md", encoding="utf-8") as fh:
+        readme = fh.read()
+    assert "for 152 providers" in readme
+    assert "| Providers | 152 bundled providers" in readme
+    assert "147 providers" not in readme and "147 bundled providers" not in readme
+
+
+_WAVE17_CURRENT_MODEL_CASES = [
+    *[(f"eevo/eevo-{version}", "eevo", "eu", "Upright")
+      for version in ("1", "1.1", "1.2", "1.3", "1.4")],
+    ("empiriolabs/unlimited-ocr-2", "empiriolabs", "cn", "Baidu"),
+    ("empiriolabs/unlimited-svg", "empiriolabs", "cn", "Baidu"),
+    ("oathbreaker/oathbreaker-deepseek-v4.1-flash", "oathbreaker", "cn", "DeepSeek (Oathbreaker abliteration)"),
+    ("oathbreaker/oathbreaker-deepseek-v4.1-flash-1214", "oathbreaker", "cn", "DeepSeek (Oathbreaker abliteration)"),
+    ("oathbreaker/oathbreaker-deepseek-v4.1-flash-fast", "oathbreaker", "cn", "DeepSeek (Oathbreaker abliteration)"),
+    ("oathbreaker/oathbreaker-glm-5.3", "oathbreaker", "cn", "Zhipu AI (Oathbreaker abliteration)"),
+    ("oathbreaker/oathbreaker-glm-5.3-flash", "oathbreaker", "cn", "Zhipu AI (Oathbreaker abliteration)"),
+    ("oathbreaker/oathbreaker-glm-5.4", "oathbreaker", "cn", "Zhipu AI (Oathbreaker abliteration)"),
+    ("oathbreaker/oathbreaker-kimi-k3.1-pro", "oathbreaker", "cn", "Moonshot AI (Oathbreaker abliteration)"),
+    ("oathbreaker/oathbreaker-qwen4-35b-a3b", "oathbreaker", "cn", "Alibaba (Oathbreaker abliteration)"),
+]
+assert len(_WAVE17_CURRENT_MODEL_CASES) == 15
+
+
+@pytest.mark.parametrize("model_id,provider_id,bloc,org", _WAVE17_CURRENT_MODEL_CASES)
+def test_wave17_eevo_unlimited_and_oathbreaker_current_ids(model_id, provider_id, bloc, org):
+    assert _drift().model_coverage_gap([(model_id, provider_id)], kb) == []
+    match = kb.match_model(model_id)
+    assert match is not None and match[1:] == (bloc, org)
+
+
+@pytest.mark.parametrize("model_id,bloc,org", [
+    ("eevo-1", "eu", "Upright"),
+    ("eevo-1.5", "eu", "Upright"),
+    ("eevo/eevo-1.5", "eu", "Upright"),
+    ("unlimited-ocr-2", "cn", "Baidu"),
+    ("unlimited-svg", "cn", "Baidu"),
+    ("baidu/unlimited-ocr-2", "cn", "Baidu"),
+    ("baidu/unlimited-svg", "cn", "Baidu"),
+    ("empiriolabs/unlimited-ocr-3", "cn", "Baidu"),
+    ("oathbreaker-deepseek-v4.1-flash", "cn", "DeepSeek (Oathbreaker abliteration)"),
+    ("oathbreaker-glm-5.4", "cn", "Zhipu AI (Oathbreaker abliteration)"),
+    ("oathbreaker-kimi-k3.1-pro", "cn", "Moonshot AI (Oathbreaker abliteration)"),
+    ("oathbreaker-qwen4-35b-a3b", "cn", "Alibaba (Oathbreaker abliteration)"),
+    ("oathbreaker/oathbreaker-glm-5.5", "cn", "Zhipu AI (Oathbreaker abliteration)"),
+])
+def test_wave17_eevo_unlimited_and_oathbreaker_direct_and_later_forms(model_id, bloc, org):
+    match = kb.match_model(model_id)
+    assert match is not None and match[1:] == (bloc, org)
+
+
+@pytest.mark.parametrize("model_id", [
+    "eevo", "eevolution-1", "unlimited-text-1", "empiriolabs",
+    "oathbreaker-glm", "oathbreaker/other-model",
+])
+def test_wave17_eevo_unlimited_and_oathbreaker_near_misses(model_id):
+    assert kb.match_model(model_id) is None
+
+
+def test_wave17_first_party_default_and_pattern_boundaries():
+    assert kb.default_provenance("eevo") == "eu"
+    for pid in ("coreweave", "cysuo", "oathbreaker", "empiriolabs"):
+        assert kb.default_provenance(pid) == "unknown"
+    assert kb.provenance_updated == "2026-12-27"
+    with open("borderlint/data/provenance.json", encoding="utf-8") as fh:
+        provenance = json.load(fh)
+    for pattern in ("eevo", "unlimited-", "oathbreaker", "oathbreaker/", "abliteration"):
+        assert pattern not in provenance["patterns"]
+    for pid in ("coreweave", "cysuo", "oathbreaker", "empiriolabs"):
+        assert pid not in provenance["provider_defaults"]
+
+
+_WAVE17_OPENCODE_MODEL_CASES = [
+    ("opencode/amazon-ergo-1.0", "us", "Amazon"),
+    ("opencode/bge-m3", "cn", "BAAI"),
+    ("opencode/flint-v1.1-free", "us", "Recursive"),
+    ("opencode/sonic-3", "us", "Cartesia"),
+    ("amazon-ergo-1.0", "us", "Amazon"),
+    ("bge-m3", "cn", "BAAI"),
+    ("baai/bge-m3", "cn", "BAAI"),
+    ("bge-m3-unsupervised", "cn", "BAAI"),
+    ("flint-v1.1-free", "us", "Recursive"),
+    ("recursive/flint-v1.1", "us", "Recursive"),
+    ("sonic-3", "us", "Cartesia"),
+    ("sonic-3.5", "us", "Cartesia"),
+    ("sonic-3.6", "us", "Cartesia"),
+    ("opencode/sonic-3.5", "us", "Cartesia"),
+]
+
+
+@pytest.mark.parametrize("model_id,bloc,org", _WAVE17_OPENCODE_MODEL_CASES)
+def test_wave17_opencode_attributable_model_forms(model_id, bloc, org):
+    provider_id = "opencode" if model_id.startswith("opencode/") else "custom_endpoint"
+    assert _drift().model_coverage_gap([(model_id, provider_id)], kb) == []
+    match = kb.match_model(model_id)
+    assert match is not None and match[1:] == (bloc, org)
+
+
+@pytest.mark.parametrize("model_id", [
+    "opencode/ergo-1.0", "opencode/bge-m4", "opencode/flint-v1.2-free",
+    "opencode/sonic-4", "sonic",
+])
+def test_wave17_opencode_other_versions_and_generic_stems_stay_unknown(model_id):
+    assert kb.match_model(model_id) is None
+    assert _drift().model_coverage_gap([(model_id, "opencode")], kb) == [model_id]
+
+
+def test_wave17_opencode_exact_stealth_residue_and_no_defaults():
+    current = [
+        "opencode/big-pickle", "opencode/iceman-free",
+        "opencode_go/iceman-contributor-free",
+    ]
+    future = [
+        "opencode/big-pickle-v2", "opencode/iceman-pro",
+        "opencode_go/iceman-contributor-v2-free",
+    ]
+    kd = _drift()
+    with open("scripts/kb_drift_aliases.json", encoding="utf-8") as fh:
+        residue = json.load(fh)["residue"]
+    uncovered = kd.model_coverage_gap(
+        [(mid, mid.split("/", 1)[0]) for mid in current], kb)
+    assert uncovered == current
+    actionable, classed = kd.split_residue(uncovered, residue)
+    assert actionable == []
+    assert sum(count for _reason, count in classed) == 3
+    assert all("2026-12-27" in residue[mid] for mid in current)
+    assert all(kb.match_model(mid) is None for mid in current)
+    assert kd.split_residue(future, residue)[0] == future
+
+    for broad in ("opencode/", "opencode/big-", "opencode/iceman", "opencode_go/",
+                  "big-pickle", "iceman"):
+        assert broad not in residue
+    with open("borderlint/data/provenance.json", encoding="utf-8") as fh:
+        provenance = json.load(fh)
+    assert not any("big-pickle" in pattern or "iceman" in pattern
+                   for pattern in provenance["patterns"])
+    for pid in ("coreweave", "cysuo", "oathbreaker", "opencode", "opencode_go"):
+        assert kb.default_provenance(pid) == "unknown"
+        assert pid not in provenance["provider_defaults"]
 
 
 # --- Documentation scope and navigation ---------------------------------------

@@ -9,6 +9,7 @@
     "black_forest_labs": "API-first vendor; Python/JS clients only, no official Java/.NET SDK",
     "cerebras": "Python/TS-only vendor, no official Java/.NET SDK",
     "cohere": "no official .NET SDK (official SDKs: Python, TS, Java, Go)",
+    "cysuo": "documented provider-specific package is npm pi-provider-cysuo; no official JVM/.NET SDK is documented (judged 2026-12-27)",
     "databricks": "no official .NET SDK (official SDKs: Python, Go, Java)",
     "deepgram": "no official Java SDK (official SDKs: Python, JS, .NET, Go)",
     "deepinfra": "Python/TS-only vendor, no official Java/.NET SDK",
@@ -93,7 +94,8 @@
     "zai": "zhipu",
     "meta": "meta_llama",
     "huawei_maas": "huawei_modelarts",
-    "perplexity_orchestrator": "perplexity"
+    "perplexity_orchestrator": "perplexity",
+    "ollama_chat": "ollama"
   },
   "ignore": {
     "apiserpent": "SERP/search API wrapper, no model weights (judged 2026-07-05)",
@@ -380,6 +382,9 @@
     "zoom_ai/add-on/language_detection": "Zoom Scribe language-detection feature, not a separately disclosed model checkpoint (structural; Zoom speech-configuration documentation; judged 2026-12-06)",
     "zoom_ai/add-on/text_polishing": "Zoom Scribe transcript-polishing output feature, not a separately disclosed model checkpoint (structural; Zoom Fast-mode documentation; judged 2026-12-06)",
     "zoom_ai/voice-agent": "Zoom Voice Agent defaults to Gemma 4 but session configuration can select OpenAI or Anthropic models; the route has no fixed weights lineage (Zoom Voice Agent live-mode documentation; judged 2026-12-21)",
-    "zoom_ai/voice-agent-byol": "Zoom bring-your-own-model Voice Agent accepts caller-selected OpenAI or Anthropic models; the route has no fixed weights lineage (Zoom Voice Agent live-mode documentation; judged 2026-12-21)"
+    "zoom_ai/voice-agent-byol": "Zoom bring-your-own-model Voice Agent accepts caller-selected OpenAI or Anthropic models; the route has no fixed weights lineage (Zoom Voice Agent live-mode documentation; judged 2026-12-21)",
+    "opencode/big-pickle": "OpenCode Console labels Big Pickle as a stealth model with undisclosed developer and base lineage; accept unknown rather than infer provenance (OpenCode Console model catalog; judged 2026-12-27)",
+    "opencode/iceman-free": "OpenCode Console labels Iceman Free as a stealth model with undisclosed developer and base lineage; accept unknown rather than infer provenance (OpenCode Console model catalog; judged 2026-12-27)",
+    "opencode_go/iceman-contributor-free": "OpenCode Go Iceman Contributor routes to the explicitly unknown/iceman-contributor catalog entry; developer and base lineage are undisclosed (OpenCode Go and unknown/iceman-contributor documentation; judged 2026-12-27)"
   }
 }
