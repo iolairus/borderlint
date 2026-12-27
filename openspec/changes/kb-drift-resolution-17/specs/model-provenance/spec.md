@@ -64,9 +64,9 @@ generic abliteration mapping SHALL be added.
 ### Requirement: Wave-17 OpenCode attributable models resolve provenance
 
 Qualified OpenCode forms and distinctive bare API forms SHALL resolve Amazon Ergo to Amazon/`us`,
-BGE-M3 to BAAI/`cn`, Flint 1.1 to Recursive/`us`, and Sonic 3.x to Cartesia/`us`. The Recursive owner
-form SHALL resolve too. Documented minor versions and suffixed derivatives SHALL retain their family
-assignments; other major versions and generic stems SHALL remain unassigned.
+BGE-M3 to BAAI/`cn`, Flint 1.1 to Recursive/`us`, and Sonic 3.x to Cartesia/`us`. The Recursive and
+BAAI owner forms SHALL resolve too. Documented minor versions and suffixed derivatives SHALL retain
+their family assignments; other major versions and generic stems SHALL remain unassigned.
 
 #### Scenario: Current OpenCode routes and direct API forms resolve
 
@@ -79,9 +79,9 @@ assignments; other major versions and generic stems SHALL remain unassigned.
 #### Scenario: Documented family boundaries include owner and suffixed forms
 
 - **WHEN** `sonic-3.5`, `sonic-3.6`, `opencode/sonic-3.5`, `bge-m3-unsupervised`,
-  `flint-v1.1-free`, or `recursive/flint-v1.1` is matched
-- **THEN** the Sonic forms resolve to Cartesia/`us`, BGE-M3 to BAAI/`cn`, and both Flint forms to
-  Recursive/`us`
+  `baai/bge-m3`, `flint-v1.1-free`, or `recursive/flint-v1.1` is matched
+- **THEN** the Sonic forms resolve to Cartesia/`us`, both BGE-M3 forms to BAAI/`cn`, and both Flint
+  forms to Recursive/`us`
 
 #### Scenario: Other OpenCode names remain reviewable
 
