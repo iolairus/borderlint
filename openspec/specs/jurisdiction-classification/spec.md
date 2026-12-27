@@ -82,12 +82,11 @@ caveat.
   API (litellm's default and the vendor-documented alias)
 
 #### Scenario: OpenCode Go resolves via the shared opencode.ai host
-- **WHEN** a detection matches `opencode.ai`
-- **THEN** it resolves to provider `opencode_go` with jurisdiction `us`, sovereignty bloc
-  `us`, and category `aggregator`, and the entry's note records that the host is the shared
-  opencode.ai surface (API traffic is path-scoped under `/inference/go/`), that default
-  processing regions are the EU and US, and that per-model retention and training terms vary
-  by upstream vendor
+- **WHEN** a detection matches `opencode.ai/inference/go`
+- **THEN** it resolves to provider `opencode_go` with jurisdiction `unknown`, sovereignty bloc
+  `us`, and category `aggregator`, and the entry's note records that Console and Go share the
+  opencode.ai host but use distinct API paths, that model hosting may be in the EU or US, and
+  that per-model retention and training terms vary by upstream vendor
 
 #### Scenario: BigModel.cn aliases to the existing Zhipu entry
 - **WHEN** a detection matches `open.bigmodel.cn`, and separately the upstream route name
@@ -518,3 +517,72 @@ The bundled KB SHALL classify Bivia as `bivia` with `api.articul8.ai`, Python ke
 - **WHEN** Python `bivia` or npm `@articul8/bivia` is detected
 - **THEN** either resolves to provider `bivia`, while the drift SDK check accepts the documented
   absence of official JVM/.NET SDKs
+
+### Requirement: Wave-17 CoreWeave and Cysuo resolve documented API destinations
+
+CoreWeave Serverless Inference SHALL use `api.inference.wandb.ai` with `unknown` residency and `us`
+sovereignty. Cysuo SHALL use `api.cysuo.com` as an aggregator with `unknown` residency and `cn`
+sovereignty. Neither SHALL gain a first-party provenance default.
+
+#### Scenario: CoreWeave host does not infer a fixed processing country
+
+- **WHEN** a flow references `https://api.inference.wandb.ai/v1/chat/completions`
+- **THEN** it resolves to `coreweave`, residency `unknown`, and sovereignty `us`
+
+#### Scenario: Cysuo resolves as a Baidu-operated multi-supplier platform
+
+- **WHEN** a flow references `https://api.cysuo.com/v1/chat/completions`
+- **THEN** it resolves to `cysuo`, category `aggregator`, residency `unknown`, and sovereignty `cn`
+
+### Requirement: Wave-17 Eevo and Oathbreaker resolve documented API destinations
+
+Eevo SHALL use path-scoped `eevo.io/api/` and `eu.eevo.io/api/` endpoints, with global residency
+`unknown`, EU-host residency `eu`, and sovereignty `eu`. Oathbreaker SHALL use `oathbreaker.ai/v1`
+with residency `unknown` and sovereignty `us`.
+
+#### Scenario: Eevo global and EU-only API surfaces remain distinct
+
+- **WHEN** flows reference `https://eevo.io/api/v1/systemone` and
+  `https://eu.eevo.io/api/v1/pii/mask`
+- **THEN** they resolve to `eevo` with residency `unknown` and `eu` respectively, both with
+  sovereignty `eu`
+
+#### Scenario: Oathbreaker host does not inherit base-model residency
+
+- **WHEN** a flow references `https://oathbreaker.ai/v1/chat/completions`
+- **THEN** it resolves to `oathbreaker`, residency `unknown`, and sovereignty `us`
+
+### Requirement: Wave-17 OpenCode Console and Go use distinct endpoint paths
+
+OpenCode Console SHALL resolve through `opencode.ai/inference/` and Go through the longer
+`opencode.ai/inference/go` path. Both SHALL be aggregators with `unknown` residency and `us`
+sovereignty. The shared marketing host alone SHALL NOT identify either API product.
+
+#### Scenario: Console and Go paths resolve to their respective providers
+
+- **WHEN** flows reference `https://opencode.ai/inference/openai/v1/responses` and
+  `https://opencode.ai/inference/go/openai/v1/chat/completions`
+- **THEN** they resolve respectively to `opencode` and `opencode_go`, each with residency
+  `unknown`, sovereignty `us`, and category `aggregator`
+
+#### Scenario: Shared non-API pages do not create an inference flow
+
+- **WHEN** text references only `https://opencode.ai/docs/console/models/`
+- **THEN** neither OpenCode provider is selected through a bundled endpoint mapping
+
+### Requirement: Wave-17 route aliases and SDK boundaries remain conservative
+
+The upstream `ollama_chat` name SHALL alias to existing provider `ollama`. Cysuo's documented npm
+package `pi-provider-cysuo` SHALL resolve to `cysuo`; undocumented Python, JVM, and .NET packages
+SHALL NOT be invented, and the drift-only JVM/.NET exemption SHALL be explicit.
+
+#### Scenario: Ollama chat adapter does not create a duplicate provider
+
+- **WHEN** the drift check evaluates upstream provider `ollama_chat`
+- **THEN** it uses the existing `ollama` entry and its local/self-hosted classification
+
+#### Scenario: Documented Cysuo package resolves without inferred SDKs
+
+- **WHEN** npm `pi-provider-cysuo` is detected or the drift SDK check evaluates `cysuo`
+- **THEN** the package resolves to `cysuo`, and the check accepts the documented absence of
+  provider-specific JVM/.NET SDKs
