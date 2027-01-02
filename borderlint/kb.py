@@ -190,7 +190,7 @@ def _valid_provenance(token: str) -> bool:
 
 
 def _load_provenance_map() -> dict:
-    """Bundled model-ID prefix → bloc map + first-party provider defaults (advisory)."""
+    """Bundled model-ID pattern → bloc map + first-party provider defaults (advisory)."""
     return json.loads(files("borderlint").joinpath("data/provenance.json").read_text("utf-8"))
 
 
@@ -300,8 +300,8 @@ def load_kb(path: str | None = None) -> "KB":
                         f"invalid sovereignty bloc '{bloc}' for provider '{pid}' "
                         "(use one of us, eu, cn, uk, ru, in, il, ca, jp, kr, sg, au, ae, ch, vn, local, unknown)")
                 sov_map[pid] = bloc  # user wins
-        # User provenance overrides: a top-level "provenance" map (model-ID prefix → bloc) takes
-        # precedence over the bundled patterns — even shorter user prefixes beat longer bundled
+        # User provenance overrides: a top-level "provenance" map (model-ID pattern → bloc) takes
+        # precedence over the bundled patterns — even shorter user patterns beat longer bundled
         # ones, mirroring the provider KB; validated against the bloc vocabulary.
         user_prov = user.get("provenance", {})
         if isinstance(user_prov, dict):
@@ -363,19 +363,20 @@ class KB:
         self.provenance_defaults: dict = {}  # provider id → bloc for first-party-only providers
         self.provenance_passthrough: list = []  # quantizer/community org prefixes, stripped before match
         self.provenance_updated: str | None = None  # provenance map last-reviewed date
-        self._prov_prefixes: list = []  # (prefix, bloc), longest first, set via set_provenance_patterns
+        self._prov_patterns: list = []  # (pattern, bloc, org, exact), longest first
 
     def set_provenance_patterns(self, patterns: dict, user_patterns: dict | None = None) -> None:
-        """Install the model-ID prefix → bloc maps.
+        """Install model-ID pattern → bloc maps; a trailing `$` requires exact matching.
 
-        User patterns take precedence over bundled ones — even a shorter user prefix beats a
-        longer bundled prefix, mirroring the provider KB. Within a source, longest prefix wins.
+        User patterns take precedence over bundled ones — even a shorter user pattern beats a
+        longer bundled pattern, mirroring the provider KB. Within a source, longest pattern wins.
         """
         user = user_patterns or {}
         items = [(0, p, v) for p, v in user.items()] + \
                 [(1, p, v) for p, v in patterns.items() if p not in user]
-        self._prov_prefixes = [(p, v[0], v[1])
-                               for _, p, v in sorted(items, key=lambda x: (x[0], -len(x[1])))]
+        ordered = sorted(items, key=lambda x: (x[0], -len(x[1].removesuffix("$"))))
+        self._prov_patterns = [(p.removesuffix("$"), v[0], v[1], p.endswith("$"))
+                               for _, p, v in ordered]
 
     def name(self, pid: str) -> str:
         return self.by_id.get(pid, {}).get("name", pid)
@@ -433,7 +434,7 @@ class KB:
         return low
 
     def model_candidates(self, literal: str) -> list[str]:
-        """Ordered normalized forms to try against the family prefixes, most-qualified first.
+        """Ordered normalized forms to try against the family patterns, most-qualified first.
 
         (1) the primary form from normalize_model(); (2) each successive form with one leading
         **host-like** segment dropped — a registry or mirror host says where the weights were pulled
@@ -442,8 +443,8 @@ class KB:
         dropped the literal is demonstrably an image reference, so the final segment alone is tried too
         (`docker.io/library/llama3:8b`). A leading segment that is not host-like — an unknown org, or a
         plain directory — is never dropped: that is what keeps `src/deepseek/client.py` and
-        `solarwinds-agent` unmatched. Used by both prefix matching and the deny list, so neither can be
-        dodged by a namespace the other has not seen.
+        `solarwinds-agent` unmatched. Used by both pattern matching and the deny list, so neither can
+        be dodged by a namespace the other has not seen.
         """
         primary = self.normalize_model(literal)
         if primary is None:
@@ -471,20 +472,23 @@ class KB:
         return out
 
     def match_model(self, literal: str) -> tuple[str, str, str | None] | None:
-        """Match a string literal against the model-ID prefix map → (identifier, bloc, org).
+        """Match a string literal against model-ID patterns → (identifier, bloc, org).
 
-        Anchored: the whole literal must look like a model identifier (no spaces, model-id
-        charset) and start with a known prefix. Longest prefix wins. Local-model forms (D7):
-        a model-file path (`.gguf`/`.onnx`/`.safetensors`) matches by basename; a redistributor org (quantizer/community hub) is
-        stripped so the model family in the repo name carries the provenance. A trailing
-        version pin is stripped before matching; the returned identifier keeps it. The org is
-        the matched pattern's developer organisation (None for user-KB patterns).
-        Registry and runtime namespaces are tried as additional candidates (model_candidates),
-        most-qualified first, so an identifier that already resolves keeps resolving identically.
+        The whole literal must look like a model identifier (no spaces, model-id charset). A
+        trailing `$` in a pattern requires candidate equality; other patterns match by prefix.
+        Longest pattern wins. Local-model forms (D7): a model-file path
+        (`.gguf`/`.onnx`/`.safetensors`) matches by basename; a redistributor org
+        (quantizer/community hub) is stripped so the model family in the repo name carries the
+        provenance. A trailing version pin is stripped before matching; the returned identifier
+        keeps it. The org is the matched pattern's developer organisation (None for user-KB
+        patterns). Registry and runtime namespaces are tried as additional candidates
+        (model_candidates), most-qualified first, so an identifier that already resolves keeps
+        resolving identically.
         """
         for form in self.model_candidates(literal):
-            for prefix, bloc, org in self._prov_prefixes:
-                if form.startswith(prefix):
+            for pattern, bloc, org, exact in self._prov_patterns:
+                matches = form == pattern if exact else form.startswith(pattern)
+                if matches:
                     return literal.strip(), bloc, org
         return None
 

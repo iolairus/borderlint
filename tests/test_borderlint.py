@@ -11,7 +11,7 @@ import pytest
 
 from borderlint.detect import Detection, _scan_config_endpoints, _scan_js, _scan_py, _scan_text, _resolve_sovereignty
 from borderlint.init import _InitArgs, run_init
-from borderlint.kb import load_kb
+from borderlint.kb import KB, load_kb
 from borderlint.policy import evaluate, load_policy
 
 kb = load_kb()
@@ -1750,6 +1750,25 @@ def test_provenance_resolution():
     # User precedence beats bundled length: a shorter user prefix wins over a longer bundled one
     k2 = load_kb(_kb_file({"provenance": {"deepseek": "eu"}}))
     assert k2.match_model("deepseek-r1")[1] == "eu"      # user prefix beats bundled "deepseek-"
+
+
+def test_provenance_exact_patterns():
+    k = KB([])
+    k.set_provenance_patterns(
+        {"stt-translate$": ("us", "Bundled")},
+        {"stt-translate$": ("eu", None)},
+    )
+    assert k.match_model("stt-translate") == ("stt-translate", "eu", None)
+    assert k.match_model("stt-translate@latest") == ("stt-translate@latest", "eu", None)
+    assert k.match_model("stt-translate-v2") is None
+    assert k.match_model("stt-translate$") is None
+
+    k.set_provenance_patterns({
+        "stt-": ("us", "Short prefix"),
+        "stt-translate-": ("eu", "Long prefix"),
+    })
+    assert k.match_model("stt-translate-v2") == (
+        "stt-translate-v2", "eu", "Long prefix")
 
 
 def test_provenance_binding():
@@ -4886,7 +4905,7 @@ def test_wave12_refreshed_data_practices_have_current_provider_citations():
 
 
 def test_wave12_kb_and_regulator_review_dates_and_defaults():
-    assert kb.provenance_updated == "2026-12-27"
+    assert kb.provenance_updated == "2027-01-02"
     with open("borderlint/data/data_practices.json", encoding="utf-8") as fh:
         assert json.load(fh)["updated"] == "2026-11-23"
     with open("borderlint/data/regulator_profiles.json", encoding="utf-8") as fh:
@@ -5108,7 +5127,7 @@ def test_wave13_bytedance_volcengine_catalog_is_covered():
     models = [(f"volcengine/{model_id}", "volcengine")
               for model_id in _WAVE13_SEEDREAM_MODELS]
     assert kd.model_coverage_gap(models, kb) == []
-    assert kb.provenance_updated == "2026-12-27"
+    assert kb.provenance_updated == "2027-01-02"
     assert kb.default_provenance("volcengine") == "unknown"
 
 
@@ -5283,7 +5302,7 @@ def test_wave14_jina_lineage_and_generic_near_misses():
     for model_id in ("jina-reranker-m0", "jina-reranker-v3", "jina-reranker-v3.5"):
         assert kb.match_model(model_id) == (model_id, "cn", "Alibaba (Jina AI post-train)")
     assert kb.default_provenance("jina_ai") == "eu"
-    assert kb.provenance_updated == "2026-12-27"
+    assert kb.provenance_updated == "2027-01-02"
 
     for model_id in ("whisper", "whispering-pines", "amazon.ergo", "timbre", "zoom-scribe"):
         assert kb.match_model(model_id) is None, model_id
@@ -5311,7 +5330,7 @@ def test_wave15_subq_savant_routes():
     assert kd.model_coverage_gap([(upstream, "opencode_go")], kb) == []
     for model_id in ("subq-savant-1.4", "subq-savant-2.0"):
         assert kb.match_model(model_id) == (model_id, "us", "Subquadratic")
-    assert kb.provenance_updated == "2026-12-27"
+    assert kb.provenance_updated == "2027-01-02"
 
 
 def test_wave15_boundaries_and_no_new_defaults_or_residue():
@@ -5415,7 +5434,7 @@ def test_wave16_first_party_defaults_and_pattern_boundaries():
     assert kb.default_provenance("vertex_ai") == "unknown"
     assert kb.default_provenance("replicate") == "unknown"
     assert kb.default_provenance("zoom_ai") == "unknown"
-    assert kb.provenance_updated == "2026-12-27"
+    assert kb.provenance_updated == "2027-01-02"
 
     with open("borderlint/data/provenance.json", encoding="utf-8") as fh:
         provenance = json.load(fh)
@@ -5569,7 +5588,7 @@ def test_wave17_first_party_default_and_pattern_boundaries():
     assert kb.default_provenance("eevo") == "eu"
     for pid in ("coreweave", "cysuo", "oathbreaker", "empiriolabs"):
         assert kb.default_provenance(pid) == "unknown"
-    assert kb.provenance_updated == "2026-12-27"
+    assert kb.provenance_updated == "2027-01-02"
     with open("borderlint/data/provenance.json", encoding="utf-8") as fh:
         provenance = json.load(fh)
     for pattern in ("eevo", "unlimited-", "oathbreaker", "oathbreaker/", "abliteration"):
@@ -5645,6 +5664,103 @@ def test_wave17_opencode_exact_stealth_residue_and_no_defaults():
     for pid in ("coreweave", "cysuo", "oathbreaker", "opencode", "opencode_go"):
         assert kb.default_provenance(pid) == "unknown"
         assert pid not in provenance["provider_defaults"]
+
+
+# --- January 2027 drift resolution, wave 18 -----------------------------------
+
+
+@pytest.mark.parametrize("model_id", [
+    "guardian-1-decider", "perplexity/guardian-1-decider",
+    "openrouter/perplexity/guardian-1-decider", "guardian-decider-latest",
+    "perplexity/guardian-decider-latest", "openrouter/perplexity/guardian-decider-latest",
+])
+def test_wave18_guardian_inherits_qwen_provenance(model_id):
+    assert kb.match_model(model_id) == (
+        model_id, "cn", "Alibaba (Perplexity Guardian post-train)")
+
+
+def test_wave18_guardian_longest_match_and_version_boundaries():
+    assert kb.match_model("openrouter/perplexity/sonar") == (
+        "openrouter/perplexity/sonar", "us", "Perplexity")
+    for model_id in ("guardian-2-decider", "guardian"):
+        assert kb.match_model(model_id) is None
+    assert _drift().model_coverage_gap(
+        [("perplexity/guardian-1-decider", "perplexity")], kb) == []
+
+
+@pytest.mark.parametrize("model_id", [
+    "perplexity/perplexity/hydra-1-flash",
+    "perplexity_orchestrator/perplexity/hydra-1-flash", "hydra-1-flash",
+    "perplexity/hydra-1-flash", "perplexity-ai/hydra-1-flash",
+    "openrouter/perplexity/hydra-1-flash",
+])
+def test_wave18_hydra_inherits_glm_provenance(model_id):
+    assert kb.match_model(model_id) == (
+        model_id, "cn", "Zhipu AI (Perplexity Hydra post-train)")
+
+
+def test_wave18_hydra_longest_match_and_version_boundaries():
+    assert kb.match_model("openrouter/perplexity/sonar") == (
+        "openrouter/perplexity/sonar", "us", "Perplexity")
+    for model_id in ("hydra-2-flash", "hydra"):
+        assert kb.match_model(model_id) is None
+    assert _drift().model_coverage_gap([
+        ("perplexity/perplexity/hydra-1-flash", "perplexity"),
+        ("perplexity_orchestrator/perplexity/hydra-1-flash", "perplexity_orchestrator"),
+    ], kb) == []
+
+
+@pytest.mark.parametrize("model_id,bloc,org", [
+    ("gnani/evon-v3.5", "us", "NVIDIA (Gnani AI Evon 3.5 post-train)"),
+    ("gnani-evon-3.5", "us", "NVIDIA (Gnani AI Evon 3.5 post-train)"),
+    ("stt-translate", "eu", "Gradium"),
+    ("gradium/stt-translate", "eu", "Gradium"),
+])
+def test_wave18_evon_and_gradium_exact_mappings(model_id, bloc, org):
+    assert kb.match_model(model_id) == (model_id, bloc, org)
+
+
+def test_wave18_evon_and_gradium_boundaries_and_defaults():
+    for model_id in (
+        "gnani/evon-v3.3", "gnani/evon-v4.0", "gnani-evon-4.0", "evon-v3.5",
+        "stt-default", "stt-translate-v2", "gradium/stt-translate-v2",
+    ):
+        assert kb.match_model(model_id) is None, model_id
+    assert kb.default_provenance("gnani") == "unknown"
+    assert kb.default_provenance("gradium") == "unknown"
+    assert _drift().model_coverage_gap([
+        ("gnani/evon-v3.5", "gnani"), ("gradium/stt-translate", "gradium"),
+    ], kb) == []
+
+
+@pytest.mark.parametrize("model_id,bloc,org", [
+    ("oathbreaker/oathbreaker-hy4.1-flash", "cn", "Tencent (Oathbreaker abliteration)"),
+    ("oathbreaker-hy4.1-flash", "cn", "Tencent (Oathbreaker abliteration)"),
+    ("oathbreaker/oathbreaker-muse-glimmer-1.5", "us", "Meta (Oathbreaker abliteration)"),
+    ("oathbreaker-muse-glimmer-1.5", "us", "Meta (Oathbreaker abliteration)"),
+])
+def test_wave18_oathbreaker_derivatives(model_id, bloc, org):
+    assert kb.match_model(model_id) == (model_id, bloc, org)
+
+
+def test_wave18_oathbreaker_base_forms_and_boundaries():
+    assert kb.match_model("hy4.1-flash") == ("hy4.1-flash", "cn", "Tencent")
+    assert kb.match_model("muse-glimmer-1.5") == ("muse-glimmer-1.5", "us", "Meta")
+    for model_id in ("oathbreaker-hy5.0", "oathbreaker-muse-glimmer-2.0"):
+        assert kb.match_model(model_id) is None
+    assert kb.default_provenance("oathbreaker") == "unknown"
+    assert _drift().model_coverage_gap([
+        ("oathbreaker/oathbreaker-hy4.1-flash", "oathbreaker"),
+        ("oathbreaker/oathbreaker-muse-glimmer-1.5", "oathbreaker"),
+    ], kb) == []
+
+
+def test_wave18_reviewed_kb_dates_and_provider_envelope():
+    assert kb.provenance_updated == "2027-01-02"
+    for name in ("arrangements.json", "regimes.json"):
+        with open(f"borderlint/data/{name}", encoding="utf-8") as fh:
+            assert json.load(fh)["updated"] == "2027-01-02"
+    assert len(kb.by_id) == 152
 
 
 # --- Documentation scope and navigation ---------------------------------------

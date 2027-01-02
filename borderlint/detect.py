@@ -466,7 +466,7 @@ def _resolve_sovereignty(detections, kb) -> list[Detection]:
 
 
 def _scan_model_refs(src: str, kb) -> list[tuple[int, str, str, str | None]]:
-    """(line, identifier, bloc, org) for each string literal matching the model-ID prefix map."""
+    """(line, identifier, bloc, org) for each string literal matching the model-ID pattern map."""
     out = []
     for m in _STR_LITERAL.finditer(src):
         hit = kb.match_model(m.group(1))
